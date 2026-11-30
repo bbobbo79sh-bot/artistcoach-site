@@ -216,6 +216,12 @@ module.exports = ({ 상품설정 = {}, 스토어켜짐 = false, 설정, 검수�
   const 포트폴리오틀 = `<div class="포트폴리오틀"><div class="포트화면"><iframe src="${길('/notes/portfolio-demo/')}" title="인승현 포트폴리오 (움직이는 원본)" loading="lazy" allow="fullscreen; autoplay" allowfullscreen></iframe></div><div class="포트줄"><a class="단추 주" href="${길('/notes/portfolio-demo/')}" target="_blank" rel="noopener">원본으로 보기 (전체 화면)</a><a class="단추" href="${길('/notes/portfolio-demo/portfolio.pdf')}" download>PDF 내려받기 (2.4MB)</a></div><p class="작은">원본은 움직임이 모두 나오는 HTML이에요. 폰에서는 '원본으로 보기'를 누르고 화면을 가로로 돌리면 더 크게 보여요. 열리지 않는 환경에서는 PDF를 받아 보세요.</p></div>`;
 
   // 코치 노트 글 읽기 화면 (주소 /notes/<id>/): 한 줄 요약 → 목차 → 번호 소제목 → 다음 글
+  // 예전에 공개했다가 숨긴 글: 옛 주소가 404가 되면 구글 서치콘솔이 '사이트맵 페이지 404'로 알린다 → 코치노트 목록으로 안내하는 가벼운 이동 페이지를 둔다(검색 색인 제외).
+  (Array.isArray(설정.지난노트) ? 설정.지난노트 : []).forEach((id) => {
+    if (!/^[A-Za-z0-9_-]+$/.test(id || '') || 노트목록.some((n) => n.id === id)) return;
+    const 목적 = 길('/notes/');
+    쓰기(`notes/${id}/index.html`, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${목적}"><link rel="canonical" href="${목적}"><title>코치 노트로 이동합니다</title></head><body><p><a href="${목적}">코치 노트로 이동합니다</a></p></body></html>`);
+  });
   노트목록.forEach((n) => {
     경로목록.push(`/notes/${n.id}/`);
     let k = 0; const 제목들 = [];
