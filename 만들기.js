@@ -460,7 +460,9 @@ ${구글확인 ? `<meta name="google-site-verification" content="${구글확인}
 ${통계코드 ? `<script data-goatcounter="https://${통계코드}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>` : ''}
 ${색인 && !검수용 ? '' : '<meta name="robots" content="noindex, nofollow">'}
 <link rel="canonical" href="${주소}${경로}">
+<link rel="icon" href="${길('/favicon.ico')}" sizes="any">
 <link rel="icon" href="${길('/logo.svg')}" type="image/svg+xml">
+<link rel="icon" href="${길('/icon-192.png')}" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="${길('/icon-180.png')}">
 <link rel="manifest" href="${길('/manifest.webmanifest')}">
 <meta property="og:type" content="website">
