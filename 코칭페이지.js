@@ -101,6 +101,7 @@ module.exports = ({ 틀, 길, 쓰기 }) => {
   <div class="ch-상자">
     <label style="display:flex;gap:10px;align-items:flex-start;margin:4px 0"><input type="checkbox" id="ch-동의1" style="margin-top:6px;width:18px;height:18px;flex:none"><span><b>(필수)</b> 위 서비스 내용과 이용약관, 환불 안내를 확인했고 동의해요. <a href="${길('/terms/')}">이용약관</a> · <a href="${길('/refund/')}">환불 규정</a></span></label>
     <label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px"><input type="checkbox" id="ch-동의2" style="margin-top:6px;width:18px;height:18px;flex:none"><span><b>(필수)</b> 첫 피드백을 받은 뒤에는 환불이 어렵다는 것을 확인했어요.</span></label></div>
+  <div class="ch-질문"><label class="제목" for="ch-전화">결제에 쓸 휴대폰 번호</label><span class="힌트">결제 확인을 위해 결제대행사(페이앱)에 전달돼요. 이 사이트에는 저장되지 않아요.</span><input type="tel" id="ch-전화" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000"></div>
   <p class="ch-오류" id="ch-알림" hidden></p>
   <button type="button" class="단추 주 ch-큰단추" id="ch-결제하기">결제하기</button>
   <p class="ch-작은" style="margin-top:12px">카드 정보는 결제대행사(페이앱)가 처리하고 이 사이트에는 저장되지 않아요.</p>
@@ -118,6 +119,8 @@ A.api('/coaching/me').then(function(j){if(j._s===401)return;
  알려('');
  if(!document.getElementById('ch-동의1').checked||!document.getElementById('ch-동의2').checked){알려('두 가지 동의에 모두 체크해 주세요.');return}
  if(typeof PayApp==='undefined'){알려('결제창을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.');return}
+ var 전화=(document.getElementById('ch-전화').value||'').replace(/[^0-9]/g,'');
+ if(!/^01[016789][0-9]{7,8}$/.test(전화)){알려('휴대폰 번호를 확인해 주세요. 예: 010-1234-5678');return}
  버튼.disabled=true;
  try{
   var 주문=await A.api('/coaching/pay/order',{method:'POST'});
@@ -126,6 +129,7 @@ A.api('/coaching/me').then(function(j){if(j._s===401)return;
   PayApp.setDefault('userid',주문.페이앱.아이디);
   PayApp.setDefault('shopname','아티스트 코치');
   PayApp.setParam('goodname',주문.상품이름);
+  PayApp.setParam('recvphone',전화);   // 번호가 미리 있어야 redirectpay=1 이 카드 결제 화면으로 바로 보낸다(공식 문서)
   PayApp.setParam('price',String(주문.금액));
   PayApp.setParam('feedbackurl',주문.페이앱.알림주소);
   PayApp.setParam('var1',주문.주문번호);
