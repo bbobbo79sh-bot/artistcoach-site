@@ -106,7 +106,6 @@ module.exports = ({ 틀, 길, 쓰기 }) => {
   <button type="button" class="단추 주 ch-큰단추" id="ch-결제하기">결제하기</button>
   <p class="ch-작은" style="margin-top:12px">카드 정보는 결제대행사(페이앱)가 처리하고 이 사이트에는 저장되지 않아요.</p>
 </section>
-<script src="https://lite.payapp.kr/public/api/v2/payapp-lite.js"></script>
 <script>(function(){var A=window.AC;if(!A)return;
 var 알림=document.getElementById('ch-알림'),버튼=document.getElementById('ch-결제하기');
 function 알려(t){알림.textContent=t;알림.hidden=!t}
@@ -118,28 +117,16 @@ A.api('/coaching/me').then(function(j){if(j._s===401)return;
 버튼.addEventListener('click',async function(){
  알려('');
  if(!document.getElementById('ch-동의1').checked||!document.getElementById('ch-동의2').checked){알려('두 가지 동의에 모두 체크해 주세요.');return}
- if(typeof PayApp==='undefined'){알려('결제창을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.');return}
  var 전화=(document.getElementById('ch-전화').value||'').replace(/[^0-9]/g,'');
  if(!/^01[016789][0-9]{7,8}$/.test(전화)){알려('휴대폰 번호를 확인해 주세요. 예: 010-1234-5678');return}
  버튼.disabled=true;
  try{
-  var 주문=await A.api('/coaching/pay/order',{method:'POST'});
-  if(!주문||!주문.주문번호){버튼.disabled=false;if(주문&&주문._s===409){location.replace(A.base+'/coaching/me/');return}알려((주문&&주문.오류)||'주문을 만들지 못했어요.');return}
-  // 페이앱 결제창 (항목 이름은 공식 문서 docs.payapp.kr 로 확인함. 가입 뒤 시험 결제로 최종 확인한다)
-  PayApp.setDefault('userid',주문.페이앱.아이디);
-  PayApp.setDefault('shopname','아티스트 코치');
-  PayApp.setParam('goodname',주문.상품이름);
-  PayApp.setParam('recvphone',전화);   // 번호가 미리 있어야 redirectpay=1 이 카드 결제 화면으로 바로 보낸다(공식 문서)
-  PayApp.setParam('price',String(주문.금액));
-  PayApp.setParam('feedbackurl',주문.페이앱.알림주소);
-  PayApp.setParam('var1',주문.주문번호);
-  PayApp.setParam('returnurl',location.origin+A.base+'/coaching/pay/done/?주문='+encodeURIComponent(주문.주문번호));
-  PayApp.setParam('smsuse','n');
-  PayApp.setParam('checkretry','y');   // 결제 알림에 SUCCESS 를 못 받으면 페이앱이 5분 간격으로 다시 보낸다(문서)
-  PayApp.setParam('openpaytype','card');
-  PayApp.setParam('redirectpay','1');   // 전화번호 다음에 문자 링크를 기다리지 않고 카드 결제 화면으로 바로 이동(공식 문서). 2026-12-08 시험에서 이게 없으면 전화번호만 받고 끝났다
-  PayApp.call();
-  setTimeout(function(){버튼.disabled=false},4000);
+  // 서버가 페이앱에 결제 요청을 만들고 카드 결제 화면 주소를 돌려준다. 금액·주문은 서버가 정한다. 결제가 끝나면 이 사이트의 확인 화면으로 돌아온다.
+  var 주문=await A.api('/coaching/pay/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({전화:전화})});
+  if(!주문||!주문.결제주소){버튼.disabled=false;if(주문&&주문._s===409){location.replace(A.base+'/coaching/me/');return}알려((주문&&주문.오류)||'결제 요청을 만들지 못했어요.');return}
+  var 호스트='';try{호스트=new URL(주문.결제주소).hostname}catch(e){}
+  if(주문.결제주소.indexOf('https://')!==0||!(호스트==='payapp.kr'||호스트.slice(-10)==='.payapp.kr')){버튼.disabled=false;알려('결제 주소가 올바르지 않아요. 잠시 뒤 다시 해 주세요.');return}
+  location.href=주문.결제주소;
  }catch(e){버튼.disabled=false;알려('결제창을 열지 못했어요: '+(e&&e.message||''))}
 });})();</script>`;
 
