@@ -106,7 +106,8 @@ A.api('/membership/subscribe',{method:'POST',headers:{'Content-Type':'applicatio
   const 자료목록본문 = `<section class="일반글 ms-글">
   <span class="윗글">코치 라운지</span>
   <h1>코치 라운지</h1>
-  <p>AI를 활용한 지원사업 신청서 작성 요령처럼, 공개 글보다 한 걸음 더 들어간 정보를 운영자가 직접 써서 올려요. 코치 크루만 볼 수 있어요.</p>
+  <div class="탭줄" role="tablist"><button type="button" aria-pressed="true">🗝 핵심 비법</button><button type="button" aria-pressed="false" onclick="location.href='${길('/membership/crew/')}'">💬 크루 게시판</button></div>
+  <p>AI를 활용한 지원사업 신청서 작성 요령처럼, 공개 글보다 한 걸음 더 들어간 핵심 비법을 운영자가 직접 써서 올려요. 코치 크루만 볼 수 있어요.</p>
   <div id="ms-자료" class="작은">불러오는 중…</div>
   <p style="margin-top:26px"><a class="ms-중단추" href="${길('/membership/')}">← 코치 크루 안내로 돌아가기</a></p>
 </section>
@@ -164,7 +165,13 @@ A.api('/library/'+id).then(function(j){
  if(j._s===404||!j.제목){제목.textContent='글을 찾을 수 없어요';return}
  document.title=j.제목+' · 코치 라운지 · 아티스트 코치';제목.textContent=j.제목;날.textContent=j.날짜||'';몸.innerHTML=본문그리기(j.본문);복사단추();document.getElementById('ms-저작').hidden=false},
  function(){제목.textContent='연결하지 못했어요'})})();</script>`;
+  // 크루 게시판: 라운지의 두 번째 탭. 화면은 커뮤니티 화면 코드(community.js)를 '크루 모드'로 쓴다. 이용권이 있는 회원만 서버가 열어 준다
+  const 크루본문 = `<div id="커뮤니티" class="게시판 커뮤니티"><p class="작은">불러오는 중…</p></div>
+<noscript><p>크루 게시판을 보려면 자바스크립트를 켜 주세요.</p></noscript>
+<script>window.CM_CREW=true</script>
+<script src="${길('/community.js')}"></script>`;
   const 만들기 = () => {
+    쓰기('membership/crew/index.html', 틀({ 제목: '크루 게시판 · 코치 라운지 · 아티스트 코치', 설명: '코치 크루만 들어올 수 있는 게시판', 경로: '/membership/crew/', 현재: '커뮤니티', 본문: 크루본문, 색인: false }));
     쓰기('membership/library/index.html', 틀({ 제목: '코치 라운지 · 아티스트 코치', 설명: '코치 크루 회원 전용 글', 경로: '/membership/library/', 현재: '커뮤니티', 본문: 자료목록본문, 색인: false }));
     쓰기('membership/library/read/index.html', 틀({ 제목: '코치 라운지 · 아티스트 코치', 설명: '코치 크루 회원 전용 글', 경로: '/membership/library/read/', 현재: '커뮤니티', 본문: 자료읽기본문, 색인: false }));
     쓰기('membership/join/index.html', 틀({ 제목: '코치 크루 되기 · 아티스트 코치', 설명: '코치 크루 되기', 경로: '/membership/join/', 현재: '커뮤니티', 본문: 가입본문, 색인: false }));
