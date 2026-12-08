@@ -105,7 +105,7 @@ module.exports = ({ 틀, 길, 쓰기 }) => {
   <button type="button" class="단추 주 ch-큰단추" id="ch-결제하기">결제하기</button>
   <p class="ch-작은" style="margin-top:12px">카드 정보는 결제대행사(페이앱)가 처리하고 이 사이트에는 저장되지 않아요.</p>
 </section>
-<script src="https://lite.payapp.kr/public/api/payapp-lite.js"></script>
+<script src="https://lite.payapp.kr/public/api/v2/payapp-lite.js"></script>
 <script>(function(){var A=window.AC;if(!A)return;
 var 알림=document.getElementById('ch-알림'),버튼=document.getElementById('ch-결제하기');
 function 알려(t){알림.textContent=t;알림.hidden=!t}
@@ -122,7 +122,7 @@ A.api('/coaching/me').then(function(j){if(j._s===401)return;
  try{
   var 주문=await A.api('/coaching/pay/order',{method:'POST'});
   if(!주문||!주문.주문번호){버튼.disabled=false;if(주문&&주문._s===409){location.replace(A.base+'/coaching/me/');return}알려((주문&&주문.오류)||'주문을 만들지 못했어요.');return}
-  // 페이앱 결제창 (가입 뒤 실제 문서·시험 결제로 항목 이름을 확정한다)
+  // 페이앱 결제창 (항목 이름은 공식 문서 docs.payapp.kr 로 확인함. 가입 뒤 시험 결제로 최종 확인한다)
   PayApp.setDefault('userid',주문.페이앱.아이디);
   PayApp.setDefault('shopname','아티스트 코치');
   PayApp.setParam('goodname',주문.상품이름);
@@ -131,6 +131,7 @@ A.api('/coaching/me').then(function(j){if(j._s===401)return;
   PayApp.setParam('var1',주문.주문번호);
   PayApp.setParam('returnurl',location.origin+A.base+'/coaching/pay/done/?주문='+encodeURIComponent(주문.주문번호));
   PayApp.setParam('smsuse','n');
+  PayApp.setParam('checkretry','y');   // 결제 알림에 SUCCESS 를 못 받으면 페이앱이 5분 간격으로 다시 보낸다(문서)
   PayApp.setParam('openpaytype','card');
   PayApp.call();
   setTimeout(function(){버튼.disabled=false},4000);
