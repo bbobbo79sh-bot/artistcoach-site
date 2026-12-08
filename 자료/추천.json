@@ -30,16 +30,6 @@
     "deadline": "2027-01-29"
   },
   {
-    "id": "87556013",
-    "image": "87556013.jpg",
-    "ig": "https://www.instagram.com/p/Df-bsPWlMwi/",
-    "score": 281,
-    "views": 10403,
-    "title": "Humboldt Residency Programme 2027 독일 6주 레지던시",
-    "org": "알렉산더 폰 훔볼트 재단",
-    "deadline": "2026-12-14"
-  },
-  {
     "id": "10436eeb",
     "image": "10436eeb.jpg",
     "ig": "https://www.instagram.com/p/Dfo_HnfESMo/",
@@ -78,5 +68,15 @@
     "title": "제25회 사계절문학상 공모",
     "org": "사계절출판사",
     "deadline": "2026-12-31"
+  },
+  {
+    "id": "e46f43d6",
+    "image": "e46f43d6.jpg",
+    "ig": "https://www.instagram.com/p/DfsQ7iWGEgb/",
+    "score": 93,
+    "views": 6138,
+    "title": "미국 Yaddo 레지던시 겨울 접수 예술가 모집 무료",
+    "org": "Yaddo",
+    "deadline": "2026-12-20"
   }
 ]
