@@ -133,6 +133,7 @@ A.api('/coaching/me').then(function(j){if(j._s===401)return;
   PayApp.setParam('smsuse','n');
   PayApp.setParam('checkretry','y');   // 결제 알림에 SUCCESS 를 못 받으면 페이앱이 5분 간격으로 다시 보낸다(문서)
   PayApp.setParam('openpaytype','card');
+  PayApp.setParam('redirectpay','1');   // 전화번호 다음에 문자 링크를 기다리지 않고 카드 결제 화면으로 바로 이동(공식 문서). 2026-12-08 시험에서 이게 없으면 전화번호만 받고 끝났다
   PayApp.call();
   setTimeout(function(){버튼.disabled=false},4000);
  }catch(e){버튼.disabled=false;알려('결제창을 열지 못했어요: '+(e&&e.message||''))}
