@@ -72,8 +72,7 @@
 
   // ── 채팅 화면 ───────────────────────────────────────
   function 채팅화면() {
-    칸.상태 = h('span', { class: 'cc-상태', text: '연결하는 중…' });
-    칸.접속 = h('span', { class: 'cc-접속', text: '' });
+    칸.상태 = h('span', { class: 'cc-상태', text: '연결하는 중…' });   // 연결이 정상일 때는 비워 두고, 연결 중·끊김일 때만 보인다(접속 인원 수는 보여 주지 않는다 — 영감 결정 2026-12-08)
     칸.목록 = h('div', { class: 'cc-목록', 'aria-live': 'polite' });
     칸.새글 = h('button', { type: 'button', class: 'cc-새글', hidden: 'hidden', text: '새 글 ↓', onclick: function () { 아래로(true); } });
     칸.알림 = h('p', { class: 'cc-알림 작은', 'aria-live': 'polite' });
@@ -87,7 +86,7 @@
     var 규칙접기 = h('details', { class: 'cc-규칙접기' }, [h('summary', { text: '이용 규칙 · 별명이지만 운영자는 크루가 누구인지 알아요' }), h('ul', { class: 'cc-규칙', id: 'cc-규칙목록' })]);
     A.api('/chat/status').then(function (s) { var ul = document.getElementById('cc-규칙목록'); if (ul) (s.규칙 || []).forEach(function (x) { ul.appendChild(h('li', { text: x })); }); });
     그리기([
-      h('div', { class: 'cc-상단' }, [h('span', {}, [칸.상태, document.createTextNode(' · '), 칸.접속]), 소리단추]),
+      h('div', { class: 'cc-상단' }, [칸.상태, 소리단추]),
       규칙접기,
       h('div', { class: 'cc-방' }, [칸.목록, 칸.새글]),
       칸.알림,
@@ -165,7 +164,7 @@
   function 받기(d) {
     if (d.t === 'hello') {
       me = d.나; 관리자 = !!d.관리자; 글들 = d.글들 || []; 접속 = d.접속 || 0; 막힘 = d.막힘 ? d.막힘.글 : '';
-      칸.상태.textContent = '연결됨'; 칸.상태.className = 'cc-상태 켜짐'; 칸.접속.textContent = '지금 ' + 접속 + '명'; 전체그리기(); 입력상태();
+      칸.상태.textContent = ''; 칸.상태.className = 'cc-상태 켜짐'; 전체그리기(); 입력상태();
     } else if (d.t === 'msg') {
       한줄넣기(d.m); 글들.push(d.m); if (글들.length > 100) 글들.shift();
       if (d.m.k === me) 아래로(true); else { 아래로(false); if (document.hidden) { 안읽음++; document.title = '(' + 안읽음 + ') 크루 수다방'; } if (소리) 삐(); }
@@ -178,7 +177,7 @@
       if (이미) 바꾸기(d.m);
       else { 글들.push(d.m); 글들.sort(function (a, b) { return a.시각 < b.시각 ? -1 : 1; }); 전체그리기(); }
     } else if (d.t === 'flag') { 바꾸기(d.m);
-    } else if (d.t === 'online') { 접속 = d.n; 칸.접속.textContent = '지금 ' + 접속 + '명';
+    } else if (d.t === 'online') { 접속 = d.n;
     } else if (d.t === 'banned') { 정지 = d.until; 입력상태(); 알리기(d.until ? '이용이 정지됐어요. 읽기만 할 수 있어요.' : '정지가 풀렸어요. 이제 글을 쓸 수 있어요.', d.until ? '오류' : ''); }
     else if (d.t === 'err') {
       알리기(d.글 || '처리하지 못했어요', '오류');
