@@ -35,6 +35,14 @@ module.exports = ({ 틀, 길, 쓰기 }) => {
 .ch-올린 button{border:0;background:none;color:var(--sub);cursor:pointer;font:inherit;font-size:13px;flex:none;text-decoration:underline}
 .ch-파일단추{display:inline-block;border:1.5px solid var(--브랜드);color:var(--브랜드);border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:14px}
 .ch-파일단추.끔{opacity:.5;cursor:not-allowed}
+.ch-대화창{display:grid;gap:10px;margin:8px 0 12px;max-height:420px;overflow-y:auto}
+.ch-말{max-width:86%;border-radius:14px;padding:10px 14px;line-height:1.65;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.ch-말 small{display:block;color:var(--sub);font-size:12px;margin-top:4px}
+.ch-말.영감{justify-self:start;background:var(--아주연함);border:1px solid var(--선)}
+.ch-말.고객{justify-self:end;background:var(--브랜드);color:var(--브랜드글,#fff)}
+.ch-말.고객 small{color:inherit;opacity:.8}
+.ch-대화입력{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--선);border-radius:10px;background:var(--면);color:var(--ink);min-height:84px;resize:vertical;line-height:1.6}
+.ch-대화입력:focus{outline:2px solid var(--브랜드);outline-offset:1px}
 .ch-내려받기{display:inline-block;margin:4px 8px 4px 0;border:1px solid var(--선);border-radius:10px;padding:8px 14px;background:var(--면);cursor:pointer;font:inherit;font-size:14px}
 @media print{header,nav,footer,#ch-인쇄{display:none!important}}
 .ad-표{display:grid;gap:10px;margin:14px 0}
@@ -207,8 +215,8 @@ function 작성(r){var 아래=
   +'<div class="ch-질문"><label class="제목" for="ch-마감">그 사업의 접수 마감일 (선택)</label><span class="힌트">모르시면 비워 두셔도 돼요.</span><input type="date" id="ch-마감"></div>'
   +'<div class="ch-질문"><label class="제목" for="ch-걱정">특히 봐 주셨으면 하는 부분이나 걱정되는 점 (선택)</label><span class="힌트">사업 구성, 예산, 성과, 문장 등 무엇이든 괜찮아요.</span><textarea id="ch-걱정" maxlength="3000" placeholder="여기에 적어 주세요"></textarea></div>'
   +'<div class="ch-질문"><label class="제목">신청서 파일</label><span class="힌트">한글(hwp·hwpx)·워드·pdf 같은 파일로 올려 주세요. 파일은 하나에 10MB까지, 5개까지 올릴 수 있어요. 붙임 서류가 있으면 함께 올려 주세요.</span>'+파일칸(r,'초안','사진·그림이 많아 크기가 크면 pdf로 줄여서 올려 주세요.')+'</div>'
-  +'<div class="ch-상자"><h2>다 올리셨나요?</h2><label class="제목" for="ch-메일" style="display:block;font-weight:700;margin:6px 0 4px">피드백 알림을 받을 이메일 (선택)</label><div class="ch-질문" style="margin:0 0 12px;padding:0;border:0"><input type="email" id="ch-메일" maxlength="100" autocomplete="email" placeholder="name@example.com"></div><button type="button" class="단추 주 ch-큰단추" id="ch-제출">제출하기</button><p class="ch-작은" style="margin-top:10px">제출하시면 더 이상 고칠 수 없어요. 제출하신 날부터 3영업일 이내에 피드백이 올라오고, 이메일을 적으셨다면 메일로 알려 드려요.</p><p class="ch-저장" id="ch-저장" style="margin-top:6px">자동 저장 켜짐</p></div>';
- root.innerHTML=머리+'<p>결제해 주셔서 감사합니다.</p>'+단계표(r)+진행방식안내()+아래;
+  +'<div class="ch-상자"><h2>다 올리셨나요?</h2><label class="제목" for="ch-메일" style="display:block;font-weight:700;margin:6px 0 4px">피드백 알림을 받을 이메일 (선택)</label><div class="ch-질문" style="margin:0 0 12px;padding:0;border:0"><input type="email" id="ch-메일" maxlength="100" autocomplete="email" placeholder="name@example.com"></div><button type="button" class="단추 주 ch-큰단추" id="ch-제출">제출하기</button><p class="ch-작은" style="margin-top:10px">제출하시면 더 이상 고칠 수 없어요. 제출하신 날부터 3영업일 이내에 피드백이 올라오고, 이메일을 적으셨다면 메일로 알려 드려요.</p><p class="ch-저장" id="ch-저장" style="margin-top:6px">자동 저장 켜짐</p></div><div class="ch-상자" id="ch-대화"></div>';
+ root.innerHTML=머리+'<p>결제해 주셔서 감사합니다.</p>'+단계표(r)+대화안내()+진행방식안내()+아래;대화그리기(r);
  document.getElementById('ch-사업명').value=r.사업명||'';document.getElementById('ch-마감').value=r.공고마감||'';document.getElementById('ch-걱정').value=r.걱정||'';
  ['ch-사업명','ch-마감','ch-걱정'].forEach(function(id){document.getElementById(id).addEventListener('input',예약)});
  파일바인딩(r,'초안');
@@ -218,6 +226,19 @@ function 작성(r){var 아래=
   if(!confirm('제출할까요? 제출하면 더 이상 고칠 수 없어요.'))return;
   b.disabled=true;저장().then(function(ok){if(!ok){b.disabled=false;alert('저장하지 못해서 제출하지 않았어요. 잠시 뒤 다시 해 주세요.');return}
    A.api('/coaching/me/'+r.건+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({이메일:(document.getElementById('ch-메일').value||'').trim()})}).then(function(x){if(x.있음){x.첨부열림=r.첨부열림;현재=x;그리기(x);window.scrollTo(0,0)}else{b.disabled=false;alert(x.오류||'제출하지 못했어요')}},function(){b.disabled=false;alert('연결하지 못했어요. 잠시 뒤 다시 해 주세요.')})})})}
+function 대화시각(t){var d=new Date(t);if(isNaN(d))return'';return(d.getMonth()+1)+'월 '+d.getDate()+'일 '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function 대화안내(){return'<p class="ch-작은" style="margin:-6px 0 12px"><a href="#ch-대화">궁금한 점은 맨 아래 메시지 창으로 영감님께 남겨 주세요 ↓</a></p>'}
+function 대화그리기(r){var 칸=document.getElementById('ch-대화');if(!칸)return;var 목록=r.대화||[],끝=r.상태==='완료';
+ 칸.innerHTML='<h2>영감님과 메시지</h2><p class="ch-작은" style="margin:0 0 8px">피드백과 별개로 궁금한 점을 남겨 주세요. 실시간 대화는 아니고, 영감님이 확인하는 대로 답해요.'+(끝?' 코칭이 마무리돼서 지금은 읽기만 할 수 있어요.':'')+'</p>'
+  +'<div class="ch-대화창" id="ch-대화창">'+(목록.length?목록.map(function(x){return'<div class="ch-말 '+(x.누가==='고객'?'고객':'영감')+'">'+esc(x.글)+'<small>'+(x.누가==='고객'?'나':'영감님')+' · '+esc(대화시각(x.시각))+'</small></div>'}).join(''):'<p class="ch-작은" style="margin:0">아직 주고받은 메시지가 없어요.</p>')+'</div>'
+  +(끝?'':'<textarea class="ch-대화입력" id="ch-대화입력" maxlength="2000" placeholder="영감님께 남길 메시지를 적어 주세요"></textarea><button type="button" class="단추 ch-큰단추" id="ch-대화보내기" style="margin-top:8px">메시지 보내기</button><p class="ch-저장" id="ch-대화상태" style="margin-top:6px"></p>');
+ var 창=document.getElementById('ch-대화창');if(창)창.scrollTop=창.scrollHeight;
+ var 버튼=document.getElementById('ch-대화보내기');if(!버튼)return;
+ 버튼.addEventListener('click',function(){var 입력=document.getElementById('ch-대화입력'),글=입력.value.trim(),상태=document.getElementById('ch-대화상태');if(!글){상태.textContent='메시지를 적어 주세요.';상태.className='ch-저장 안됨';return}
+  버튼.disabled=true;상태.textContent='보내는 중…';상태.className='ch-저장';
+  A.api('/coaching/me/'+r.건+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({글:글})}).then(function(x){
+   if(x.보냄){r.대화=x.대화;대화그리기(r);var s2=document.getElementById('ch-대화상태');if(s2){s2.textContent='보냈어요 · '+시각();s2.className='ch-저장 됨'}}
+   else{버튼.disabled=false;상태.textContent=x.오류||'보내지 못했어요';상태.className='ch-저장 안됨'}},function(){버튼.disabled=false;상태.textContent='연결하지 못했어요. 잠시 뒤 다시 해 주세요.';상태.className='ch-저장 안됨'})})}
 function 진행방식안내(){return'<div class="ch-상자"><h2>진행 방식</h2><p style="margin:0">신청서를 제출하시면 3영업일 이내에 피드백이 올라오고, 고친 파일을 다시 올리시면 3영업일 이내에 한 번 더 봐 드려요.</p></div>'}
 function 피드백상자(제목,f,r,역할){var 고칠=(f.고칠점||[]).map(function(x){return'<li>'+esc(x)+'</li>'}).join('');
  var 파일=((r.첨부&&r.첨부[역할])||[]).map(function(x){return'<button type="button" class="ch-내려받기" data-fid="'+esc(x.id)+'">📎 '+esc(x.이름)+'</button>'}).join('');
@@ -241,8 +262,8 @@ function 수정(r){
   +파일칸(r,'수정본','파일은 하나에 10MB까지, 5개까지 올릴 수 있어요.')
   +'<label class="제목" for="ch-메모" style="display:block;font-weight:700;margin:14px 0 4px">특히 고친 부분이나 남기실 말씀 (선택)</label><div class="ch-질문" style="margin:0 0 12px;padding:0;border:0"><textarea id="ch-메모" maxlength="3000" placeholder="예: 예산 근거를 표로 보강했어요"></textarea></div>'
   +'<button type="button" class="단추 주 ch-큰단추" id="ch-제출">수정본 제출하기</button><p class="ch-작은" style="margin-top:10px">제출하시면 더 이상 고칠 수 없어요.</p><p class="ch-저장" id="ch-저장" style="margin-top:6px">자동 저장 켜짐</p></div>'
-  +내가보낸것(r);
- document.getElementById('ch-메모').value=r.수정메모||'';document.getElementById('ch-메모').addEventListener('input',예약);
+  +내가보낸것(r)+'<div class="ch-상자" id="ch-대화"></div>';
+ 대화그리기(r);document.getElementById('ch-메모').value=r.수정메모||'';document.getElementById('ch-메모').addEventListener('input',예약);
  파일바인딩(r,'수정본');받기바인딩(r);
  document.getElementById('ch-제출').addEventListener('click',function(){var b=this;
   if(!((r.첨부&&r.첨부.수정본)||[]).length){alert('고친 파일을 한 개 이상 올려 주세요.');return}
@@ -255,7 +276,7 @@ function 지난(r){var s=r.상태,본='';
   if(r.피드백1)본+=피드백상자('영감님의 피드백',r.피드백1,r,'피드백1');
   if(s==='수정제출됨')본+='<div class="ch-상자"><h2>수정본을 제출하셨어요</h2><p style="margin:0">'+(r.마감2?esc(날짜글(r.마감2))+'까지 ':'3영업일 이내에 ')+'재피드백이 올라와요. 올라오면 이메일로 알려 드려요(적어 주신 경우).</p></div>';
   if(s==='완료'&&r.피드백2)본+=피드백상자('재피드백',r.피드백2,r,'피드백2')+'<div class="ch-상자"><h2>코칭이 마무리됐어요</h2><p style="margin:0">끝까지 함께해 주셔서 감사합니다. 이 페이지는 언제든 다시 보실 수 있어요.</p><p style="margin:10px 0 0"><button type="button" class="단추" id="ch-인쇄">피드백 PDF로 저장</button> <a class="단추" href="'+A.base+'/coaching/pay/">새 신청서로 코칭 받기</a></p></div>'}
- root.innerHTML=머리+단계표(r)+본+내가보낸것(r);
+ root.innerHTML=머리+단계표(r)+본+내가보낸것(r)+'<div class="ch-상자" id="ch-대화"></div>';대화그리기(r);
  받기바인딩(r);var 인쇄=document.getElementById('ch-인쇄');if(인쇄)인쇄.addEventListener('click',function(){window.print()})}
 window.addEventListener('pagehide',function(){if(dirty)저장()});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&dirty)저장()});
