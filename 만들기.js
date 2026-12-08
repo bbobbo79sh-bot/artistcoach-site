@@ -258,6 +258,7 @@ i{font-style:normal}
 .요약{font-size:16px;line-height:1.75;margin:0 0 24px;padding:16px 18px;border-left:4px solid var(--브랜드);background:var(--아주연함);border-radius:0 14px 14px 0}
 .요약.없음글{color:var(--sub);background:transparent;border-left-color:var(--선)}
 .원문단추{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:17px;padding:17px 20px;border-radius:16px}
+.원문단추.위쪽{margin:0 0 20px}
 .안내{font-size:13.5px;color:var(--sub);margin:12px 2px 0}
 .일반글{max-width:680px;padding:30px 0 10px}
 .일반글 h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.04em;margin:0 0 14px;font-weight:900}
@@ -689,11 +690,11 @@ const 충실한가 = (x) => !!(x.summary && x.summary.trim());
   <a class="뒤로" href="${길('/notices/')}">← 공고 목록</a>
   <div class="위"><span class="디${급함(x.deadline) ? ' 급' : ''}" data-d="${x.deadline}" id="딱지">${딱지글(x.deadline)}</span></div>
   <h1>${막기(x.title)}</h1>
+  <a class="단추 주 원문단추 위쪽" href="${막기(x.link)}" target="_blank" rel="noopener noreferrer">원문 보러 가기 <span aria-hidden="true">→</span></a>
   <dl class="정보">${정보.map(([이름, 값, 클래스]) => `<div${클래스 ? ` class="${클래스}"` : ''}><dt>${이름}</dt><dd>${값}</dd></div>`).join('')}</dl>
   <p class="출처줄"><span class="라벨">원문</span><b>${막기(x.org)}</b>의 공고 · ${막기(호스트(x.link))}<br>${x.summary || x.benefit ? '요약과 지원내용은 이 원문을 읽고 정리했어요.' : '이 공고의 요약은 원문을 읽고 정리하는 중이에요.'}</p>
   ${x.summary ? `<p class="요약">${막기(x.summary)}</p>` : `<p class="요약 없음글">요약을 준비하고 있어요. 자세한 내용은 원문에서 확인해 주세요.</p>`}
   ${추가글(x.id)}
-  <a class="단추 주 원문단추" href="${막기(x.link)}" target="_blank" rel="noopener noreferrer">원문 보러 가기 <span aria-hidden="true">→</span></a>
   ${로그인 ? `<div style="margin-top:12px">${로그인.관심단추(x.id)}</div>` : ''}
   <p class="안내">지원 조건, 금액, 마감 시각은 바뀔 수 있어요. 지원 전에 꼭 원문 공고에서 다시 확인해 주세요.</p>
 </article>
