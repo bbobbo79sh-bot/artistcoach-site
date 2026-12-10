@@ -1930,11 +1930,11 @@
   "region": "전남",
   "title": "2027년 순천시립연향도서관「갤러리 향」전시작가 모집 공고",
   "deadline": "2026-12-22",
-  "target": "",
+  "target": "전시작가(회화, 한국화, 서양화, 서예 등), 5명",
   "link": "https://eminwon.suncheon.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=64657&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-09",
-  "summary": "",
-  "benefit": ""
+  "summary": "순천시립연향도서관이 2027년 「갤러리 향」에서 전시할 작가 5명을 모집한다. 분야는 회화, 한국화, 서양화, 서예 등이며, 전시는 2027년 3월부터 12월까지 2개월 단위로 작품을 교체해 회차별 10~15점 규모로 연다. 모집 기간은 2026년 12월 9일부터 12월 22일까지이고, 우편·방문 접수는 받지 않는다.",
+  "benefit": "작품 전시공간 제공 및 홍보물 제작 지원"
  },
  {
   "id": "1a880cbf",
@@ -2050,45 +2050,6 @@
   "target": "",
   "link": "https://otr.co.kr/audition/?vid=22790",
   "posted": "",
-  "summary": "",
-  "benefit": ""
- },
- {
-  "id": "94ed4ddf",
-  "cat": "예술인 지원·공모",
-  "org": "오산문화재단",
-  "region": "경기",
-  "title": "2027년 공공야간·심야약국 운영지원사업 참여약국 모집 공고",
-  "deadline": "2026-12-23",
-  "target": "",
-  "link": "https://www.osan.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=53546&mId=0302010000",
-  "posted": "2026-12-10",
-  "summary": "",
-  "benefit": ""
- },
- {
-  "id": "bf30350b",
-  "cat": "예술인 지원·공모",
-  "org": "인천 계양구청",
-  "region": "인천",
-  "title": "2027년 인천광역시 예비마을기업 공모계획 알림",
-  "deadline": "2026-12-23",
-  "target": "",
-  "link": "https://www.gyeyang.go.kr/open_content/main/bbs/bbsMsgDetail.do?msg_seq=15734&bcd=board_4",
-  "posted": "2026-12-09",
-  "summary": "",
-  "benefit": ""
- },
- {
-  "id": "f6f09e7b",
-  "cat": "예술인 지원·공모",
-  "org": "인천 계양구청",
-  "region": "인천",
-  "title": "2027년 인천광역시 마을기업 공모계획 알림",
-  "deadline": "2026-12-23",
-  "target": "",
-  "link": "https://www.gyeyang.go.kr/open_content/main/bbs/bbsMsgDetail.do?msg_seq=15733&bcd=board_4",
-  "posted": "2026-12-09",
   "summary": "",
   "benefit": ""
  },
@@ -2255,24 +2216,11 @@
   "region": "부산",
   "title": "[모집] 2027 제44회 부산국제단편영화제 ‘오퍼레이션 키노 16기’ 접수 공고",
   "deadline": "2026-12-27",
-  "target": "",
+  "target": "영화·영상 관련 전공 대학 재학생, 휴학생, 2027-1학기 졸업 예정자(지역 제한 없음)",
   "link": "https://www.bisff.org/bbs/board.php?bo_table=notice&wr_id=546",
   "posted": "2026-12-09",
-  "summary": "",
-  "benefit": ""
- },
- {
-  "id": "ff7930a6",
-  "cat": "예술 공모전·모집",
-  "org": "서울 구로구청",
-  "region": "서울",
-  "title": "대중문화예술기획업 처분명령서 공시 송달 공고",
-  "deadline": "2026-12-27",
-  "target": "",
-  "link": "https://eminwon.guro.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=52221&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
-  "posted": "2026-12-11",
-  "summary": "",
-  "benefit": ""
+  "summary": "부산국제단편영화제와 부산광역시 중구가 단편 다큐멘터리 제작 프로젝트 '오퍼레이션 키노' 16기 참가팀을 모집한다. 20분 이내의 단편 다큐멘터리를 블랙매직 디자인 카메라와 후반 작업 장비를 지원받아 제작하며, 부산 소재 대학 참가팀 6팀에는 팀당 250만 원의 제작 지원금을 준다. 지원서는 2026년 12월 27일 23시 59분까지 이메일로 제출한다.",
+  "benefit": "부산 소재 대학 참가팀 제작 지원금 팀당 250만 원(총 6팀), 블랙매직 디자인 카메라 및 후반 작업 장비 지원, 제44회 부산국제단편영화제 상영"
  },
  {
   "id": "c42aa67f",
@@ -2817,32 +2765,6 @@
   "target": "개인",
   "link": "https://artnuri.or.kr/crawler/info/view.do?key=2301170002&docid=SFAC_NOTICE_20261210045011001&seNo=001",
   "posted": "",
-  "summary": "",
-  "benefit": ""
- },
- {
-  "id": "5a116971",
-  "cat": "예술인 지원·공모",
-  "org": "예술경영지원센터",
-  "region": "전국",
-  "title": "지역전시 유통지원 <유형3 공항 협력 전시 지원> 참여 공항 모집",
-  "deadline": "2026-12-31",
-  "target": "",
-  "link": "https://www.gokams.or.kr:443/01_news/notice_view.aspx?Idx=4616&page=1&txtKeyword=&ddlKeyfield=T",
-  "posted": "2026-12-10",
-  "summary": "",
-  "benefit": ""
- },
- {
-  "id": "8796050d",
-  "cat": "예술인 지원·공모",
-  "org": "순천문화재단",
-  "region": "전남",
-  "title": "전시 순천 창작예술촌 3호 활성화 ｢작가 기법 체험존｣ 운영 ~ 창작예술촌 3호 '조강훈아트스튜디오'",
-  "deadline": "2026-12-31",
-  "target": "",
-  "link": "https://www.cfsc.or.kr/contents/news/news0106.asp",
-  "posted": "2026-11-13",
   "summary": "",
   "benefit": ""
  },
