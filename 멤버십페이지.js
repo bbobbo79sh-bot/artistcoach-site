@@ -1,6 +1,8 @@
 // 코치 크루(월 구독) 안내 화면 (만들기.js 가 불러 쓴다).
 // 결제는 토스 정기결제 계약·카드사 심사가 끝난 뒤에 연결한다. 그 전에는 '결제 준비 중'으로만 보이고, 정식 사이트에는 '멤버십공개'가 true 일 때만 나온다.
 // 상태(이용중·해지예정)는 로그인 서버(/membership)에서 읽는다. 해지 단추는 "내 공간"(로그인페이지.js)에 있고 여기서도 같은 서버 길을 쓴다.
+const fs = require('fs');
+const path = require('path');
 module.exports = ({ 틀, 길, 쓰기, 토스키 = '' }) => {
   const 스타일 = `
 .ms-글{max-width:720px}
@@ -24,6 +26,36 @@ module.exports = ({ 틀, 길, 쓰기, 토스키 = '' }) => {
 .ms-글목록 span{display:block;color:var(--sub);margin-top:4px;line-height:1.6}.ms-글목록 small{display:block;color:var(--sub);margin-top:8px;font-size:13px}
 .ms-본문{line-height:1.95;font-size:17px}.ms-본문 h2{font-size:22px;margin:30px 0 8px}.ms-본문 p{margin:0 0 16px}.ms-본문 ul{margin:0 0 16px;padding-left:22px}.ms-본문 li{margin:4px 0}.ms-본문 h3{font-size:19px;margin:24px 0 6px}.ms-본문 ol{margin:0 0 16px;padding-left:24px}.ms-본문 img{max-width:100%;height:auto;border-radius:12px;display:block;margin:14px auto}.ms-본문 blockquote{margin:0 0 16px;padding:12px 16px;border-left:4px solid var(--브랜드);background:var(--아주연함);border-radius:0 12px 12px 0;line-height:1.8}.ms-본문 .ms-표칸{overflow-x:auto;margin:0 0 16px}.ms-본문 table{border-collapse:collapse;width:100%;font-size:15px}.ms-본문 th,.ms-본문 td{border:1px solid var(--선);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.6}.ms-본문 th{background:var(--아주연함)}.ms-본문 .ms-상자묶음{position:relative;margin:0 0 16px}.ms-본문 pre.ms-상자{margin:0;white-space:pre-wrap;word-break:break-word;background:var(--아주연함);border:1px solid var(--선);border-radius:14px;padding:16px 16px 14px;font:inherit;font-size:15.5px;line-height:1.8}.ms-본문 .ms-복사{position:absolute;top:8px;right:8px;border:1px solid var(--선);background:var(--면);border-radius:10px;padding:4px 10px;font-size:13px;cursor:pointer}
 .ms-저작{margin-top:34px;padding:14px 16px;border-radius:14px;background:var(--아주연함);color:var(--sub);font-size:14px;line-height:1.7}
+.cc-상단{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 8px;font-size:14px;color:var(--sub)}
+.cc-상태{font-weight:700}.cc-상태.켜짐{color:#1b7f4d}
+.cc-소리{font:inherit;font-size:12.5px;color:var(--sub);background:none;border:1px solid var(--선);border-radius:999px;padding:3px 11px;cursor:pointer}
+.cc-규칙접기{border:1px solid var(--선);border-radius:14px;background:var(--면);padding:10px 14px;margin:0 0 10px;font-size:14px}
+.cc-규칙접기 summary{cursor:pointer;font-weight:700;color:var(--깊음)}
+.cc-규칙{margin:8px 0 2px;padding-left:20px;line-height:1.75;color:var(--sub)}
+.cc-방{position:relative}
+.cc-목록{height:clamp(340px,58vh,560px);overflow-y:auto;border:1px solid var(--선);border-radius:18px;background:color-mix(in srgb,var(--브랜드) 4%,#fff);padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.cc-비었음{margin:auto;color:var(--sub);text-align:center}
+.cc-날짜{align-self:center;font-size:12px;color:var(--sub);background:rgba(11,27,58,.06);border-radius:999px;padding:2px 12px;margin:6px 0}
+.cc-줄{display:flex;flex-direction:column;max-width:84%}
+.cc-줄.남{align-self:flex-start}.cc-줄.나{align-self:flex-end;align-items:flex-end}
+.cc-말{display:flex;flex-direction:column;gap:3px;border-radius:16px;padding:9px 13px;line-height:1.6;cursor:pointer;word-break:break-word;font-size:15.5px;background:var(--면);border:1px solid var(--선)}
+.cc-말.내것{background:var(--브랜드);border-color:var(--브랜드);color:var(--브랜드글,#fff)}
+.cc-말.운영{background:color-mix(in srgb,var(--브랜드) 12%,#fff);border-color:color-mix(in srgb,var(--브랜드) 40%,#fff)}
+.cc-말.운영.내것{background:var(--깊음);border-color:var(--깊음)}
+.cc-이름{font-size:12.5px;color:var(--깊음)}
+.cc-글{white-space:pre-wrap}
+.cc-시각{font-size:11px;opacity:.7}
+.cc-줄.숨김 .cc-말{opacity:.55;border-style:dashed}
+.cc-작업{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.cc-작업[hidden],.cc-새글[hidden]{display:none}
+.cc-작업 select{font:inherit;font-size:12.5px;padding:2px 6px;border:1px solid var(--선);border-radius:8px;background:var(--면)}
+.cc-작은{font:inherit;font-size:12.5px;color:var(--sub);background:var(--면);border:1px solid var(--선);border-radius:8px;padding:2px 10px;cursor:pointer}
+.cc-새글{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);border:0;border-radius:999px;background:var(--브랜드);color:var(--브랜드글,#fff);font:inherit;font-weight:700;font-size:13px;padding:7px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(11,27,58,.25)}
+.cc-알림{min-height:20px;margin:6px 2px 0}.cc-알림.오류{color:#b3261e;font-weight:700}
+.cc-쓰기{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.cc-쓰기 textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--선);border-radius:14px;background:var(--면);color:var(--ink);resize:none;line-height:1.5}
+.cc-쓰기 textarea:focus{outline:2px solid var(--브랜드);outline-offset:1px}
+.cc-쓰기줄{display:flex;justify-content:space-between;align-items:center}.cc-세기{color:var(--sub)}
 `;
   const 본문 = `<section class="일반글 ms-글">
   <span class="윗글">코치 크루</span>
@@ -106,7 +138,8 @@ A.api('/membership/subscribe',{method:'POST',headers:{'Content-Type':'applicatio
   const 자료목록본문 = `<section class="일반글 ms-글">
   <span class="윗글">코치 라운지</span>
   <h1>코치 라운지</h1>
-  <p>AI를 활용한 지원사업 신청서 작성 요령처럼, 공개 글보다 한 걸음 더 들어간 정보를 운영자가 직접 써서 올려요. 코치 크루만 볼 수 있어요.</p>
+  <div class="탭줄" role="tablist"><button type="button" aria-pressed="true">🗝 핵심 비법</button><button type="button" aria-pressed="false" onclick="location.href='${길('/membership/chat/')}'">💬 크루 수다방</button></div>
+  <p>AI를 활용한 지원사업 신청서 작성 요령처럼, 공개 글보다 한 걸음 더 들어간 핵심 비법을 운영자가 직접 써서 올려요. 코치 크루만 볼 수 있어요.</p>
   <div id="ms-자료" class="작은">불러오는 중…</div>
   <p style="margin-top:26px"><a class="ms-중단추" href="${길('/membership/')}">← 코치 크루 안내로 돌아가기</a></p>
 </section>
@@ -164,7 +197,19 @@ A.api('/library/'+id).then(function(j){
  if(j._s===404||!j.제목){제목.textContent='글을 찾을 수 없어요';return}
  document.title=j.제목+' · 코치 라운지 · 아티스트 코치';제목.textContent=j.제목;날.textContent=j.날짜||'';몸.innerHTML=본문그리기(j.본문);복사단추();document.getElementById('ms-저작').hidden=false},
  function(){제목.textContent='연결하지 못했어요'})})();</script>`;
+  // 크루 게시판: 라운지의 두 번째 탭. 화면은 커뮤니티 화면 코드(community.js)를 '크루 모드'로 쓴다. 이용권이 있는 회원만 서버가 열어 준다
+  const 크루본문 = `<div id="커뮤니티" class="게시판 커뮤니티"><p class="작은">불러오는 중…</p></div>
+<noscript><p>크루 게시판을 보려면 자바스크립트를 켜 주세요.</p></noscript>
+<script>window.CM_CREW=true</script>
+<script src="${길('/community.js')}"></script>`;
+  // 크루 수다방(실시간 채팅): 라운지의 두 번째 탭. 화면 코드는 크루수다방.client.js, 서버는 로그인 서버의 /chat (웹소켓). 이용권이 있는 회원만 들어간다
+  const 수다본문 = `<section class="일반글 ms-글"><div id="크루수다방"><span class="윗글">코치 라운지</span><h1>코치 라운지</h1><p class="작은">불러오는 중…</p></div></section>
+<noscript><p>크루 수다방을 쓰려면 자바스크립트를 켜 주세요.</p></noscript>
+<script src="${길('/crew-chat.js')}"></script>`;
   const 만들기 = () => {
+    쓰기('crew-chat.js', fs.readFileSync(path.join(__dirname, '크루수다방.client.js'), 'utf8'));
+    쓰기('membership/chat/index.html', 틀({ 제목: '크루 수다방 · 코치 라운지 · 아티스트 코치', 설명: '코치 크루만 들어올 수 있는 실시간 수다방', 경로: '/membership/chat/', 현재: '커뮤니티', 본문: 수다본문, 색인: false, 스크립트: '' }));
+    쓰기('membership/crew/index.html', 틀({ 제목: '크루 게시판 · 코치 라운지 · 아티스트 코치', 설명: '코치 크루만 들어올 수 있는 게시판', 경로: '/membership/crew/', 현재: '커뮤니티', 본문: 크루본문, 색인: false }));
     쓰기('membership/library/index.html', 틀({ 제목: '코치 라운지 · 아티스트 코치', 설명: '코치 크루 회원 전용 글', 경로: '/membership/library/', 현재: '커뮤니티', 본문: 자료목록본문, 색인: false }));
     쓰기('membership/library/read/index.html', 틀({ 제목: '코치 라운지 · 아티스트 코치', 설명: '코치 크루 회원 전용 글', 경로: '/membership/library/read/', 현재: '커뮤니티', 본문: 자료읽기본문, 색인: false }));
     쓰기('membership/join/index.html', 틀({ 제목: '코치 크루 되기 · 아티스트 코치', 설명: '코치 크루 되기', 경로: '/membership/join/', 현재: '커뮤니티', 본문: 가입본문, 색인: false }));

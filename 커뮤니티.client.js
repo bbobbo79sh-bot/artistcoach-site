@@ -3,7 +3,8 @@
 (function () {
   var A = window.AC, root = document.getElementById('커뮤니티');
   if (!A || !root) return;
-  var 판이름 = { notice: '공지', free: '자유게시판', review: '합격·후기' };
+  var 판이름 = { notice: '공지', free: '자유게시판', review: '합격·후기', crew: '크루 게시판' };
+  var CREW = !!window.CM_CREW;   // 코치 라운지 안의 크루 게시판 화면(/membership/crew/)이면 크루 게시판만 보여 준다
   var 판순서 = ['notice', 'free', 'ask', 'review'];
   var me = null, 번호표 = 0;
 
@@ -36,15 +37,28 @@
     ]));
   }
 
+  function 크루문닫힘() {
+    root.innerHTML = '';
+    root.appendChild(h('section', { class: 'cm-문' }, [
+      h('span', { class: 'cm-윗글', text: '코치 라운지' }),
+      h('h1', { text: '코치 크루만 들어올 수 있어요' }),
+      h('p', { text: '크루끼리 질문하고 정보를 나누는 닫힌 게시판이에요. 코치 크루로 가입하면 바로 들어올 수 있어요.' }),
+      h('a', { class: '단추 주', href: A.base + '/membership/', text: '코치 크루 안내 보기' })
+    ]));
+  }
+
   // ── 위쪽 탭 ────────────────────────────────────────
   function 탭(현재) {
     var 줄 = h('div', { class: '게시판바' });
     var 탭줄 = h('div', { class: '탭줄', role: 'tablist' });
-    판순서.forEach(function (b) {
+    if (CREW) {
+      탭줄.appendChild(h('button', { type: 'button', 'aria-pressed': 'false', text: '🗝 핵심 비법', onclick: function () { location.href = A.base + '/membership/library/'; } }));
+      탭줄.appendChild(h('button', { type: 'button', 'aria-pressed': 'true', text: '💬 크루 게시판', onclick: function () { 가기('crew'); } }));
+    } else 판순서.forEach(function (b) {
       var 글 = ({ notice: '📢 공지', free: '💬 자유게시판', ask: '🔒 문의하기', review: '🏆 합격·후기' })[b];
       탭줄.appendChild(h('button', { type: 'button', 'aria-pressed': b === 현재 ? 'true' : 'false', text: 글, onclick: function () { 가기(b) } }));
     });
-    if (me && me.관리자) 탭줄.appendChild(h('button', { type: 'button', 'aria-pressed': 현재 === 'admin' ? 'true' : 'false', text: '운영', onclick: function () { 가기('admin') } }));
+    if (!CREW && me && me.관리자) 탭줄.appendChild(h('button', { type: 'button', 'aria-pressed': 현재 === 'admin' ? 'true' : 'false', text: '운영', onclick: function () { 가기('admin') } }));
     줄.appendChild(탭줄);
     var 내 = h('p', { class: 'cm-내별명 작은' });
     if (me && me.별명) { 내.appendChild(document.createTextNode('게시판에 보이는 내 별명 ')); 내.appendChild(h('b', { text: me.별명 })); 내.appendChild(document.createTextNode(' · ')); 내.appendChild(h('a', { href: '#', text: '바꾸기', onclick: function (e) { e.preventDefault(); 별명창(function () { route() }) } })); }
@@ -53,6 +67,11 @@
     return 줄;
   }
   function 머리(현재) {
+    if (CREW) {
+      root.appendChild(h('div', { class: '게시판' }, [h('span', { class: 'cm-윗글', text: '코치 라운지' }), h('h1', {}, [h('a', { href: '#crew', class: 'cm-홈링크', text: '코치 라운지' })]), h('p', { class: '소개', text: '코치 크루끼리 나누는 닫힌 공간이에요. 크루만 보고 쓸 수 있고, 별명으로만 보여요. 지원서 원문이나 연락처 같은 개인정보는 올리지 마세요. 운영자는 신고된 글을 확인해요.' })]));
+      root.appendChild(탭(현재));
+      return;
+    }
     root.appendChild(h('div', { class: '게시판' }, [h('h1', {}, [h('a', { href: '#home', class: 'cm-홈링크', text: '커뮤니티' })]), h('p', { class: '소개', text: '예술지원사업을 준비하는 분들의 이야기 공간이에요. 로그인한 분만 보고 쓸 수 있어요.' })]));
     root.appendChild(탭(현재));
   }
@@ -88,6 +107,7 @@
     if (처음) { 번호표 = 0; root.appendChild(h('p', { class: '건수줄', id: 'cm-건수', text: '불러오는 중…' })); root.appendChild(표); }
     A.api('/community/' + 판 + (다음 ? '?다음=' + encodeURIComponent(다음) : '')).then(function (j) {
       if (j._s === 401) { 문닫힘(); return; }
+      if (j.이용권필요) { 크루문닫힘(); return; }
       var 건수 = document.getElementById('cm-건수');
       (j.글 || []).forEach(function (x) {
         번호표++;
@@ -151,7 +171,7 @@
     비우기(); 머리(판);
     var 글 = h('section', { class: 'cm-폼 cm-글쓰기' });
     var 말머리 = null;
-    var 목록값 = { free: ['질문', '정보 공유', '수다'], review: ['합격 소식', '후기', '팁'], notice: [] }[판] || [];
+    var 목록값 = { free: ['질문', '정보 공유', '수다'], review: ['합격 소식', '후기', '팁'], notice: [], crew: ['질문', '정보 공유', '수다'] }[판] || [];
     글.appendChild(h('h2', { text: (판이름[판] || '') + ' 글쓰기' }));
     if (목록값.length) { 말머리 = h('select', { 'aria-label': '말머리' }, 목록값.map(function (x) { return h('option', { value: x, text: x }); })); 글.appendChild(말머리); }
     var 제목 = h('input', { type: 'text', maxlength: '60', placeholder: '제목 (60자까지)', 'aria-label': '제목' });
@@ -165,7 +185,7 @@
       });
     }
     글.appendChild(제목); 글.appendChild(내용);
-    글.appendChild(안내('전화번호·주소·주민번호 같은 개인정보와 다른 분을 비난하는 글은 쓰지 말아 주세요. 개인적인 질문·문의는 "문의하기"로 보내 주세요(나와 영감만 볼 수 있어요).'));
+    글.appendChild(안내(판 === 'crew' ? '전화번호·주소·주민번호 같은 개인정보, 지원서 원문, 다른 분을 비난하는 글은 쓰지 말아 주세요. 크루가 아닌 분께는 보이지 않지만, 운영자는 신고된 글을 확인해요.' : '전화번호·주소·주민번호 같은 개인정보와 다른 분을 비난하는 글은 쓰지 말아 주세요. 개인적인 질문·문의는 "문의하기"로 보내 주세요(나와 영감만 볼 수 있어요).'));
     글.appendChild(오류);
     글.appendChild(h('div', { class: 'cm-줄' }, [h('button', { type: 'button', class: '단추 주', text: '올리기', onclick: 올리기 }), h('button', { type: 'button', class: '단추 약함', text: '취소', onclick: function () { 가기(판) } })]));
     root.appendChild(글);
@@ -305,6 +325,11 @@
   function route() {
     var p = location.hash.replace(/^#\/?/, '').split('/');
     var a = p[0] || 'home';
+    if (CREW) {   // 크루 게시판 화면: 크루 게시판 목록·읽기·쓰기만 연다
+      if (a === 'view' && p[1] === 'crew' && p[2]) return 읽기('crew', p[2]);
+      if (a === 'write' && p[1] === 'crew') return 쓰기('crew');
+      return 목록('crew');
+    }
     if (a === 'view' && p[1] === 'ask' && p[2]) return 질문보기(p[2], false);
     if (a === 'view' && 판이름[p[1]] && p[2]) return 읽기(p[1], p[2]);
     if (a === 'write' && p[1] === 'ask') return 질문쓰기();
