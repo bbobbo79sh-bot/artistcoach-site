@@ -1,4 +1,5 @@
 {
   "설명": "검색엔진 소유권 확인용 코드. 정식 사이트(artistcoach.kr)의 모든 페이지 head 에 넣는다(검수용 사이트에는 넣지 않는다). 공개되는 값이며 비밀이 아니다.",
-  "구글서치콘솔": "Vz-p82RwFrfOpml7CxbeO1rx8gkqs_7MrVYZ3_RWSNs"
+  "구글서치콘솔": "Vz-p82RwFrfOpml7CxbeO1rx8gkqs_7MrVYZ3_RWSNs",
+  "네이버서치어드바이저": "be3bc44d023fd20f66eed71877065c312b49ae8a"
 }

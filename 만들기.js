@@ -124,6 +124,7 @@ const 컨설팅 = 컨설팅켜짐 ? require('./컨설팅페이지.js')({ 틀: (.
 const 로그인 = 로그인켜짐 ? require('./로그인페이지.js')({ 설정: { ...로그인설정, 판매서버: 상품설정.승인확인서버 }, 공고, 틀: (...a) => 틀(...a), 길, 막기, 쓰기, 멤버십: 멤버십켜짐, 검수용 }) : null;
 const 검색등록 = JSON.parse(fs.readFileSync(path.join(뿌리, '자료', '검색등록.json'), 'utf8'));
 const 구글확인 = (!검수용 && /^[A-Za-z0-9_-]{20,80}$/.test(검색등록.구글서치콘솔 || '')) ? 검색등록.구글서치콘솔 : '';
+const 네이버확인 = (!검수용 && /^[A-Za-z0-9_-]{20,80}$/.test(검색등록.네이버서치어드바이저 || '')) ? 검색등록.네이버서치어드바이저 : '';
 const 광고설정 = JSON.parse(fs.readFileSync(path.join(뿌리, '자료', '광고.json'), 'utf8'));
 const 애드센스 = (!검수용 && 광고설정.애드센스 && 광고설정.애드센스.사용 && /^ca-pub-\d+$/.test(광고설정.애드센스.client)) ? 광고설정.애드센스.client : '';
 const 광고사용 = !검수용 && !!광고설정.사용 && Object.values(광고설정.자리).some((v) => v.unit);
@@ -458,6 +459,7 @@ const 틀 = ({ 제목, 설명, 경로, 본문, 현재 = '', 스크립트 = '', �
 <meta name="description" content="${막기(설명)}">
 <meta name="theme-color" content="${brand}">
 ${구글확인 ? `<meta name="google-site-verification" content="${구글확인}">` : ''}
+${네이버확인 ? `<meta name="naver-site-verification" content="${네이버확인}">` : ''}
 ${통계코드 ? `<script data-goatcounter="https://${통계코드}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>` : ''}
 ${색인 && !검수용 ? '' : '<meta name="robots" content="noindex, nofollow">'}
 <link rel="canonical" href="${주소}${경로}">
