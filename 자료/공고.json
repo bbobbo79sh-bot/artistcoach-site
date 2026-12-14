@@ -331,11 +331,11 @@
   "region": "전국",
   "title": "예술인 역량강화 AI 교육 신청 안내",
   "deadline": "2026-12-15",
-  "target": "",
+  "target": "예술인",
   "link": "https://www.culture.go.kr/portal/cltBnf/cltSup/view.do?viewTp=2&rcrtSn=257758&menuNo=200104&sSort=2&pageIndex=2",
   "posted": "2026-12-09",
-  "summary": "",
-  "benefit": ""
+  "summary": "충북문화재단이 예술인을 대상으로 「2026 예술인 역량강화 교육」(AI 활용 홍보 콘텐츠 제작 교육)을 운영한다. AI를 활용한 포스터·카드뉴스 제작과 짧은 홍보 영상 제작을 실습하며, 2026년 12월 16일~18일 3회차 중 회차별 20명 내외를 모집한다(선착순 마감 가능). 신청은 2026년 12월 15일(화) 15:00까지 온라인 신청서로 한다.",
+  "benefit": "AI 활용 포스터·카드뉴스 및 짧은 홍보 영상 제작 실습 교육(회차별 20명 내외)"
  },
  {
   "id": "46b5ed50",
@@ -687,19 +687,6 @@
   "posted": "",
   "summary": "국립아시아문화전당재단이 어린이 공연 4개 작품을 유통할 공연장·문화예술기관을 최대 5곳 모집한다. 선정 기관은 공연 전체 경비 중 국립아시아문화전당이 40%를 지원하고 60%를 부담하며, 공연은 2027년 4월부터 11월까지 열린다. 12월 17일까지 공모신청서 등을 이메일로 접수하고 서면심사로 선정한다.",
   "benefit": "공연 전체 경비 중 국립아시아문화전당 40% 지원(선정 기관 60% 부담)"
- },
- {
-  "id": "1093b95f",
-  "cat": "예술인 지원·공모",
-  "org": "강원문화재단",
-  "region": "강원",
-  "title": "[강원특별자치도] 2027년 신중년 사회공헌활동 지원사업",
-  "deadline": "2026-12-17",
-  "target": "",
-  "link": "https://www.gwcf.or.kr/ko/foundation-news/notice.html?bbsId=BBSMSTR_000000000001&nttId=56884&pageIndex=1&action=read",
-  "posted": "2026-12-11",
-  "summary": "",
-  "benefit": ""
  },
  {
   "id": "605a21ea",
@@ -1183,19 +1170,6 @@
   "benefit": ""
  },
  {
-  "id": "744eaf5a",
-  "cat": "예술강사·심사위원 모집",
-  "org": "충청북도청",
-  "region": "충청",
-  "title": "충청북도 박물관 및 미술관 진흥위원회 위원 모집 재공고",
-  "deadline": "2026-12-20",
-  "target": "",
-  "link": "https://www.chungbuk.go.kr/www/selectGosiPblancView.do?key=422&no=69927&pageUnit=10&pageIndex=1&searchCnd=all",
-  "posted": "2026-12-14",
-  "summary": "",
-  "benefit": ""
- },
- {
   "id": "7e1c6b78",
   "cat": "예술인 지원·공모",
   "org": "NC문화재단",
@@ -1508,6 +1482,19 @@
   "benefit": ""
  },
  {
+  "id": "0c1a2364",
+  "cat": "예술인 지원·공모",
+  "org": "안성시청",
+  "region": "경기",
+  "title": "2027년 안성맞춤 공예문화센터 청년작가 창작스튜디오 입주자 모집 공고...",
+  "deadline": "2026-12-22",
+  "target": "",
+  "link": "http://eminwon.anseong.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=75633&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
+  "posted": "2026-12-11",
+  "summary": "안성시 문화예술사업소가 안성맞춤랜드 내 안성맞춤 공예문화센터 청년작가 창작스튜디오 입주자를 모집한다(2차 공고). 서류는 2026년 12월 11일(금)부터 12월 22일(화) 18시까지 접수하며, 이메일 접수는 12월 22일(화) 24시까지 받는다. 서류심사(12월 23일~24일)와 면접(12월 29일 예정)을 거쳐 12월 30일 결과를 개별 통보한다.",
+  "benefit": ""
+ },
+ {
   "id": "5de3bf3d",
   "cat": "예술인 지원·공모",
   "org": "인천문화재단",
@@ -1664,19 +1651,6 @@
   "benefit": "유료 교육: 수강료 배우 70만 원 · 작가&작곡가 130만 원 · 연출&프로듀서 165만 원(12/18 23:59까지 지원 시 20% 할인)"
  },
  {
-  "id": "0c1a2364",
-  "cat": "예술인 지원·공모",
-  "org": "안성시청",
-  "region": "경기",
-  "title": "2027년 안성맞춤 공예문화센터 청년작가 창작스튜디오 입주자 모집 공고...",
-  "deadline": "2026-12-24",
-  "target": "",
-  "link": "http://eminwon.anseong.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=75633&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
-  "posted": "2026-12-11",
-  "summary": "",
-  "benefit": ""
- },
- {
   "id": "dbd4cccf",
   "cat": "예술 공모전·모집",
   "org": "영월문화관광재단",
@@ -1764,7 +1738,7 @@
   "target": "",
   "link": "https://eminwon.junggu.ulsan.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=37545&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-07",
-  "summary": "",
+  "summary": "울산광역시 중구 문화의전당이 지역 클래식 음악인의 활동 증진을 위해 2027년 공연장 대관 지원사업을 공고한다. 지원 자격과 접수 기간·방법 등 세부 내용은 공고문 첨부파일에서 확인하며, 신청서는 필수 제출 서류이다.",
   "benefit": ""
  },
  {
@@ -1844,19 +1818,6 @@
   "posted": "2026-10-13",
   "summary": "만화가·일러스트레이터·시각예술 작가·큐레이터·전시기획사와 학생·학교·동아리 등이 한국만화박물관 전시 공간에서 2027년 4월 초~2028년 3월 말 중 배정받아 전시를 여는 공유 전시 기획 모집이다. 전시 공간을 무료로 제공하고 공동 주관 명의와 보도자료·공식 SNS 홍보를 지원하며 현금 지원금은 없다. 2026년 12월 29일 23:59까지 참가신청서를 이메일로 접수한다.",
   "benefit": "전시 공간 무료 제공 · 공동 주관 명의·홍보 지원(현금 지원금 없음)"
- },
- {
-  "id": "464889f9",
-  "cat": "예술 공모전·모집",
-  "org": "대전 대덕구청",
-  "region": "대전",
-  "title": "박주희 | 2027년 대전시 마을기업 지정 신청기업 모집 공고 2027년 대전시 마을기업 지정 신청기업 모집 공고",
-  "deadline": "2026-12-29",
-  "target": "",
-  "link": "https://www.daedeok.go.kr/dpt/dpt04/DPT040101_cmmBoardView.do?boardId=DPT_000011&pageIndex=1&ntatcSeq=1110048997",
-  "posted": "2026-12-14",
-  "summary": "",
-  "benefit": ""
  },
  {
   "id": "5d32aa4a",
@@ -3204,11 +3165,11 @@
   "region": "대구",
   "title": "대구 도심을 뜨겁게 물들일 열정의 무대 ‘2027 대구핫페스티벌’ 퍼레이드 참가자 모집",
   "deadline": "2027-02-01",
-  "target": "",
+  "target": "스테이지 퍼레이드 20명 이상 팀, 로드 퍼레이드 제한 없음",
   "link": "https://info.daegu.go.kr/newshome/mtnmain.php?mtnkey=articleview&mkey=scatelist&mkey2=53&aid=280170",
   "posted": "2026-12-09",
-  "summary": "",
-  "benefit": ""
+  "summary": "(재)대구문화예술진흥원이 2027년 5월 29일~30일 대구 중앙로 일원에서 열리는 '2027 대구핫페스티벌' 퍼레이드 참가자를 모집한다. 경연인 스테이지 퍼레이드는 20명 이상으로 구성된 팀이 일반·글로벌·유스·실버·연주 퍼포먼스 5개 부문에 지원하며 심사를 거쳐 총 30개 팀을 선정하고, 비경연인 로드 퍼레이드는 거주지·나이·국적·인원수 제한 없이 참여할 수 있다. 2026년 12월 21일부터 2027년 2월 1일까지 대구핫페스티벌 공식 누리집에서 온라인으로 신청한다.",
+  "benefit": "스테이지 퍼레이드 총상금 1억 원(대상 2,000만 원), 로드 퍼레이드 축제 기념 굿즈·단체 기념사진 촬영"
  },
  {
   "id": "028e81bd",
@@ -3274,6 +3235,19 @@
   "posted": "",
   "summary": "제주 전통 민요 4곡 중 1곡 이상을 바탕으로 한 관악 오케스트라 창작곡(5~10분)을 접수하는 제6회 제주국제관악작곡콩쿠르이다. 2027년 2월 1~10일 이메일로 신청서·악보·음원 등을 제출하며 참가비는 없다. 결선 진출자에게는 왕복 이코노미 항공권과 조식 포함 숙박이 제공된다.",
   "benefit": "1위 6,000달러 · 2위 4,000달러 · 3위 2,000달러 · 결선 진출자 왕복 항공·숙박 제공"
+ },
+ {
+  "id": "95322cc9",
+  "cat": "예술 공모전·모집",
+  "org": "구로문화재단",
+  "region": "서울",
+  "title": "구로구립소년소녀합창단 신입단원 모집공고",
+  "deadline": "2027-02-12",
+  "target": "구로구 거주 또는 구로구 관내 학교 재학 초등학교 3~6학년 학생",
+  "link": "https://www.guroartsvalley.or.kr/user/board/mn011801.do",
+  "posted": "2026-12-14",
+  "summary": "구로문화재단이 구로구립소년소녀합창단 신입단원을 모집한다. 구로구에 거주하거나 구로구 관내 학교에 재학 중인 초등학교 3~6학년 학생이 소프라노·메조소프라노·알토 파트에 지원할 수 있다. 접수는 2027년 1월 4일(월)부터 2월 12일(금)까지 방문·등기우편·이메일로 하며, 심사는 2027년 2월 16일(화) 예정이다.",
+  "benefit": ""
  },
  {
   "id": "16b84e4b",
@@ -3767,19 +3741,6 @@
   "link": "https://www.guroartsvalley.or.kr/user/board/boardDefaultView.do?page=1&pageST=&pageSV=&itemCd1=&itemCd2=&menuCode=mn011801&boardId=13065&index=4",
   "posted": "2026-11-19",
   "summary": "구로구 관내 초등학교 6학년부터 고등학교 1학년까지가 지원할 수 있는 구로구립청소년오케스트라 단원 수시모집이다. 바이올린·비올라·첼로·플루트·클라리넷·금관악기·더블베이스 파트를 모집하며 개인 악기가 있어야 한다. 2026년 11월 19일~12월 31일에 이메일이나 방문으로 응모원서를 내고 면접·실기심사를 본다.",
-  "benefit": ""
- },
- {
-  "id": "95322cc9",
-  "cat": "예술 공모전·모집",
-  "org": "구로문화재단",
-  "region": "서울",
-  "title": "구로구립소년소녀합창단 신입단원 모집공고",
-  "deadline": "상시",
-  "target": "",
-  "link": "https://www.guroartsvalley.or.kr/user/board/mn011801.do",
-  "posted": "2026-12-14",
-  "summary": "",
   "benefit": ""
  },
  {
