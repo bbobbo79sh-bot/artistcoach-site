@@ -65,6 +65,32 @@
   "benefit": "위탁금액 연간 577백만원 정도(2027년 예산(안) 기준, 변경 가능)"
  },
  {
+  "id": "764b58db",
+  "cat": "예술 공모전·모집",
+  "org": "아트허브",
+  "region": "전국",
+  "title": "오산 양산 4지구 도시개발사업지구내 2BL 미술작품 제작 및 설치 공모",
+  "deadline": "2026-12-14",
+  "target": "",
+  "link": "https://www.arthub.co.kr/sub066/board01_view.htm?No=627&page=1&sType1=1&sType2=2&sType3=3&sType4=4",
+  "posted": "2026-12-14",
+  "summary": "",
+  "benefit": ""
+ },
+ {
+  "id": "5b7ea395",
+  "cat": "예술 공모전·모집",
+  "org": "아트허브",
+  "region": "전국",
+  "title": "오산 양산 4지구 도시개발사업지구내 1BL 미술작품 제작 및 설치 공모",
+  "deadline": "2026-12-14",
+  "target": "",
+  "link": "https://www.arthub.co.kr/sub066/board01_view.htm?No=626&page=1&sType1=1&sType2=2&sType3=3&sType4=4",
+  "posted": "2026-12-14",
+  "summary": "",
+  "benefit": ""
+ },
+ {
   "id": "164d1f08",
   "cat": "예술인 지원·공모",
   "org": "대전광역시 서구청 문화체육과",
@@ -1690,6 +1716,19 @@
   "benefit": "유료 교육: 수강료 배우 70만 원 · 작가&작곡가 130만 원 · 연출&프로듀서 165만 원(12/18 23:59까지 지원 시 20% 할인)"
  },
  {
+  "id": "d344b245",
+  "cat": "예술인 지원·공모",
+  "org": "충북예총",
+  "region": "충북",
+  "title": "[공고] 메리놀 마을창작소 예술인 레지던시 입주자 모집 안내",
+  "deadline": "2026-12-24",
+  "target": "",
+  "link": "https://artcb.co.kr/38/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=176989252&t=board",
+  "posted": "2026-12-14",
+  "summary": "",
+  "benefit": ""
+ },
+ {
   "id": "dbd4cccf",
   "cat": "예술 공모전·모집",
   "org": "영월문화관광재단",
@@ -1781,6 +1820,32 @@
   "benefit": ""
  },
  {
+  "id": "bb6c9700",
+  "cat": "예술 공모전·모집",
+  "org": "씽유",
+  "region": "모음사이트",
+  "title": "문학고을 계간지 상반기 등단 신인 문학상 공모 <제 92회 1차 공모> 엘리트 문학의 산실 / 등단의 길잡이",
+  "deadline": "2026-12-28",
+  "target": "",
+  "link": "https://thinkyou.co.kr/contest/68566/?page=1&pagesize=45&serstatus=&serdivision=&serfield=&sertarget=&serprizeMoney=&seritem=0&searchstr=",
+  "posted": "2026-12-14",
+  "summary": "",
+  "benefit": ""
+ },
+ {
+  "id": "dbf3eb77",
+  "cat": "예술인 지원·공모",
+  "org": "서울영상위원회",
+  "region": "서울",
+  "title": "[시나리오작가존 오픈 집필실] 시나리오 작가존 오픈집필실 2027년 1월 입주자 모집공고",
+  "deadline": "2026-12-28",
+  "target": "",
+  "link": "https://www.seoulfc.or.kr/CreateRoomInfo/MoveIn/ScheduleMng/?mode=view&MSM_IDX=305&p=1&sm=-1&fw=ow",
+  "posted": "2026-12-11",
+  "summary": "",
+  "benefit": ""
+ },
+ {
   "id": "19eefb00",
   "cat": "예술인 지원·공모",
   "org": "Narva Art Residency × 탈린대",
@@ -1869,6 +1934,19 @@
   "link": "https://eminwon.boseong.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=38555&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-11",
   "summary": "보성군 한국차박물관이 2027년 상반기에 기획전시실을 활용해 차 문화와 관련된 전시를 열 작가와 단체, 차인단체, 다원을 모집한다. 지역 예술작가의 활동 무대를 만들고 주민과 관광객에게 볼거리를 제공하려는 사업이다.",
+  "benefit": ""
+ },
+ {
+  "id": "465affc2",
+  "cat": "예술인 지원·공모",
+  "org": "아트허브",
+  "region": "전국",
+  "title": "제6회 서울아트페어 참가 작가를 모집합니다.",
+  "deadline": "2026-12-29",
+  "target": "",
+  "link": "https://www.arthub.co.kr/sub04/board01_view.htm?No=27422&page=1&sType1=1&sType2=2&sType3=3&sType4=&sort=new",
+  "posted": "2026-12-11",
+  "summary": "",
   "benefit": ""
  },
  {
@@ -2639,6 +2717,19 @@
   "benefit": "참가지원금 국내팀 150만원(아시아 1,700USD, 아시아 외 지역 2,500USD), 공연기간 중 숙박 지원, 대상 상금 500만원·금상 상금 300만원 및 차기년도 공식 초청"
  },
  {
+  "id": "2a14bccf",
+  "cat": "예술 공모전·모집",
+  "org": "설미재미술관",
+  "region": "경기",
+  "title": "CICA 미술관 국제전 “Text-ure 2027” 공모",
+  "deadline": "2027-01-07",
+  "target": "",
+  "link": "https://www.mu-um.com/?mid=0602&act=dtl&idx=4843&cateTP=&keyword=&page=1",
+  "posted": "2026-12-11",
+  "summary": "",
+  "benefit": ""
+ },
+ {
   "id": "9bcedfd5",
   "cat": "예술인 지원·공모",
   "org": "울산울주세계산악영화제",
@@ -2754,6 +2845,19 @@
   "posted": "2026-12-07",
   "summary": "대한민국 소재 공연예술단체가 50분 이상의 연극 작품으로 지원하는 제24회 부산국제연극제 경연 프로그램이다. 서류·영상 심사로 4~5개 작품을 선정해 축제 기간(2027년 5월 21일~30일) 부산 소재 소극장에서 2회 공연하며, 참가 지원금 600만원을 지급하고 해외 페스티벌 심사위원 등이 직접 관람해 최우수 작품상 1,000만원 등을 시상한다. 2027년 1월 10일 오후 11시 59분까지 공모 신청서와 테크니컬 라이더, 공연 전체 영상 등을 이메일로 제출한다.",
   "benefit": "경연 참가 지원금 600만원(부산 외 지역 참가팀 숙박 100만원 별도 지원), 최우수 작품상 1,000만원, 우수 작품상 700만원, 연출상 100만원, 연기상 2인 각 50만원, 무대예술상 50만원"
+ },
+ {
+  "id": "ec64e831",
+  "cat": "예술인 지원·공모",
+  "org": "아트허브",
+  "region": "전국",
+  "title": "라미아트스튜디오 단체전 작가 모집 공고",
+  "deadline": "2027-01-10",
+  "target": "",
+  "link": "https://www.arthub.co.kr/sub04/board01_view.htm?No=27425&page=1&sType1=1&sType2=2&sType3=3&sType4=&sort=new",
+  "posted": "2026-12-10",
+  "summary": "",
+  "benefit": ""
  },
  {
   "id": "7e774a11",
@@ -3118,6 +3222,19 @@
   "posted": "",
   "summary": "일본 기후현 다지미시에서 열리는 제14회 국제도자기전 미노(Ceramics Exhibition Mino 2027)가 도예와 도자기 디자인 작품을 공모한다. 응모 자격 제한과 등록료가 없고 부문마다 3점까지 낼 수 있다. 2027년 1월 29일 일본시간 17시까지 공식 누리집에서 온라인 등록하며 전시는 2027년 10월 8일부터 11월 7일까지이다.",
   "benefit": "그랑프리 500만 엔 · 금상 200만 엔 · 은상 100만 엔 · 동상 50만 엔 · 심사위원 특별상 10만 엔"
+ },
+ {
+  "id": "15c5a2c2",
+  "cat": "예술강사·심사위원 모집",
+  "org": "예술경영지원센터(공모·기금)",
+  "region": "전국",
+  "title": "[한국메세나협회] K-Art 예술인재 지원사업 심의위원 후보단 모집 공고",
+  "deadline": "2027-01-29",
+  "target": "",
+  "link": "https://www.gokams.or.kr/01_news/event_view.aspx?Idx=51546&flag=34&page=1&txtKeyword=&ddlKeyfield=T",
+  "posted": "2026-12-07",
+  "summary": "",
+  "benefit": ""
  },
  {
   "id": "ef54cf06",
