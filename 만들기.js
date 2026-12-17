@@ -790,6 +790,31 @@ if (추천.length) {
 const 원본 = path.join(뿌리, '원본');
 if (fs.existsSync(원본)) fs.readdirSync(원본).forEach((f) => fs.copyFileSync(path.join(원본, f), path.join(결과, f)));
 
+// 스크립트·스타일 주소에 내용 꼬리표(?v=)를 붙인다. 정식 사이트(GitHub Pages)는 파일을 10분 동안 브라우저에 저장해 두라고 알려서,
+// 꼬리표가 없으면 푸시 직후에도 폰·인앱 브라우저가 옛 .js 를 계속 쓴다(2026-12-17 영감 "홈페이지가 안 바뀐다"). 내용이 바뀌면 꼬리표가 바뀌어 새 html 을 받는 즉시 새 파일을 받는다.
+{
+  const 꼬리표캐시 = {};
+  const 꼬리표 = (주소) => {
+    if (주소 in 꼬리표캐시) return 꼬리표캐시[주소];
+    const 상대 = 기준 && 주소.startsWith(기준 + '/') ? 주소.slice(기준.length) : 주소;
+    let v = '';
+    try { v = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(결과, decodeURIComponent(상대)))).digest('hex').slice(0, 8); } catch (e) { v = ''; }
+    return (꼬리표캐시[주소] = v);
+  };
+  const 훑기 = (폴더) => fs.readdirSync(폴더, { withFileTypes: true }).forEach((d) => {
+    const 경로 = path.join(폴더, d.name);
+    if (d.isDirectory()) return 훑기(경로);
+    if (!d.name.endsWith('.html')) return;
+    const 원래 = fs.readFileSync(경로, 'utf8');
+    const 바뀜 = 원래.replace(/(<script\b[^>]*\bsrc="|<link\b[^>]*\bhref=")(\/[^"?#]*\.(?:js|css))(")/g, (m, 앞, 주소, 뒤) => {
+      const v = 꼬리표(주소);
+      return v ? `${앞}${주소}?v=${v}${뒤}` : m;
+    });
+    if (바뀜 !== 원래) fs.writeFileSync(경로, 바뀜);
+  });
+  훑기(결과);
+}
+
 const 요약수 = 공고.filter((x) => x.summary).length, 혜택수 = 공고.filter((x) => x.benefit).length;
 console.log(`\n  사이트를 만들었습니다 → ${결과}`);
 console.log(`  색       ${색설정.이름}  (브랜드 ${brand}, 단추 글씨 ${브랜드글 === ink ? '갈색' : '흰색'} ${대비(브랜드글, brand).toFixed(1)}, 링크 ${깊음} ${대비(깊음, 흰).toFixed(1)})`);
