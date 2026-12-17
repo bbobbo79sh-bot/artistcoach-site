@@ -51,28 +51,29 @@
  window.addEventListener('resize',resize);
 
  // ── 글/칩/패널 ──
+ var KZ=[['지원','지원사업'],['오디션','오디션'],['채용','채용'],['전시','전시·작가']],zc={};KZ.forEach(function(z){zc[z[0]]=A.ALL.filter(function(x){return x._k===z[0]&&(x._d===null||x._d>=0)}).length});
  function setText(){var h=$('h1'),p=$('pl');h.classList.add('fade');p.classList.add('fade');
   setTimeout(function(){
    if(mode===0){h.innerHTML='장르별로 모아 본<br><em>'+total+'건의 지원사업</em>';p.innerHTML='AI가 공고를 읽고 비슷한 것끼리 <b>가까이</b> 모아 놨어요. 큰 점이나 장르 이름을 누르면 그 장르의 공고가 열려요.';$('s2').textContent=7;$('s2l').textContent='장르';$('hint').textContent='끌면 돌아가요 · 큰 점 = 장르 고르기 · 가까울수록 비슷한 공고'}
    else{h.innerHTML='전국에 펼쳐진<br><em>'+total+'건의 지원사업</em>';p.innerHTML='파란 점 하나가 <b>공고 하나</b>예요. 지역을 누르면 그 지역 공고가 열려요.';$('s2').textContent=Object.keys(cnt).length;$('s2l').textContent='지역';$('hint').textContent='지역 클릭 = 공고 보기 · 파란 점 = 공고가 있는 곳'}
    h.classList.remove('fade');p.classList.remove('fade')},260);
   var ch=$('chips');
-  if(mode===0)ch.innerHTML=FL.map(function(f,i){return '<button data-k="'+i+'">'+f[1]+'<b>'+fc[i]+'</b></button>'}).join('');
+  if(mode===0)ch.innerHTML=FL.map(function(f,i){return '<button data-k="'+i+'">'+f[1]+'<b>'+fc[i]+'</b></button>'}).join('')+KZ.map(function(z){return '<button class="z" data-z="'+z[0]+'">'+z[1]+'<b>'+zc[z[0]]+'</b></button>'}).join('');
   else{var ks=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,10);ch.innerHTML=ks.map(function(k){return '<button data-p="'+k+'">'+(k==='전국'?'전국·해외':k)+'<b>'+cnt[k]+'</b></button>'}).join('')}
   markChips()}
- function markChips(){[].forEach.call($('chips').children,function(b){var on=sel&&((sel.t==='k'&&b.dataset.k!==undefined&&Number(b.dataset.k)===sel.v)||(sel.t==='p'&&b.dataset.p===sel.v));b.classList.toggle('on',!!on)})}
+ function markChips(){[].forEach.call($('chips').children,function(b){var on=sel&&((sel.t==='k'&&b.dataset.k!==undefined&&Number(b.dataset.k)===sel.v)||(sel.t==='p'&&b.dataset.p===sel.v)||(sel.t==='z'&&b.dataset.z===sel.v));b.classList.toggle('on',!!on)})}
  $('s1').textContent=total;$("s3").textContent=A.ALL.filter(function(x){return x._d!==null&&x._d>=0&&x._d<=7}).length;
  var more=false;
  function rowHTML(x){var d=x._d,dl=d===null?'상시 접수':A.md(x.deadline)+' 마감';return '<a class="row" href="'+A.href(x)+'" target="_blank" rel="noopener"><span class="t">'+A.esc(A.clean(x.title))+'</span><span class="o">'+A.esc(x.org)+'</span><span class="d">'+dl+(d!==null&&d<=7?'<i>D-'+d+'</i>':'')+'</span></a>'}
  function drawPanel(){var pn=$('panel');if(!sel){pn.classList.remove('show');layout();return}
-  var items=A.ALL.filter(function(x){return sel.t==='k'?fieldOf(x)===sel.v:grp(x)===sel.v});
-  $('pt').textContent=sel.t==='k'?FL[sel.v][1]:(sel.v==='전국'?'전국·해외·기타':sel.v);$('pc').textContent='N='+items.length;
-  var shown=more?items:items.slice(0,12);$('list').innerHTML=(items.length?'':'<div class="row"><span class="t">이 지역은 아직 올라온 공고가 없어요</span><span class="o">공고가 생기면 바로 채워져요</span></div>')+shown.map(rowHTML).join('')+(items.length>12&&!more?'<button class="more" id="mb">'+(items.length-12)+'건 더 보기</button>':'');
+  var items=A.ALL.filter(function(x){return sel.t==='z'?(x._k===sel.v&&(x._d===null||x._d>=0)):sel.t==='k'?fieldOf(x)===sel.v:grp(x)===sel.v});
+  $('pt').textContent=sel.t==='z'?KZ.filter(function(z){return z[0]===sel.v})[0][1]:sel.t==='k'?FL[sel.v][1]:(sel.v==='전국'?'전국·해외·기타':sel.v);$('pc').textContent='N='+items.length;
+  var shown=more?items:items.slice(0,12);$('list').innerHTML=(items.length?'':'<div class="row"><span class="t">이 지역은 아직 올라온 공고가 없어요</span><span class="o">공고가 생기면 바로 채워져요</span></div>')+shown.map(rowHTML).join('')+(items.length>12&&!more?'<button class="more" id="mb">'+(items.length-12)+'건 더 보기</button>':'')+(sel.t==='z'?'<a class="more" style="display:block;text-align:center;text-decoration:none" href="'+(window.__BASE||'')+'/notices/?k='+encodeURIComponent(sel.v)+'">공고 목록에서 보기 →</a>':'');
   $('list').scrollTop=0;pn.classList.add('show');layout()}
  $('list').addEventListener('click',function(e){if(e.target.id==='mb'){more=true;drawPanel()}});
  function select(s){if(sel&&s&&sel.t===s.t&&sel.v===s.v)s=null;sel=s;more=false;markChips();drawPanel()}
  $('px').addEventListener('click',function(){select(null)});
- $('chips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.k!==undefined)select({t:'k',v:Number(b.dataset.k)});else select({t:'p',v:b.dataset.p})});
+ $('chips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.k!==undefined)select({t:'k',v:Number(b.dataset.k)});else if(b.dataset.z!==undefined)select({t:'z',v:b.dataset.z});else select({t:'p',v:b.dataset.p})});
  function setMode(i){if(mode===i)return;mode=i;target=i;sel=null;drawPanel();setText();cv.classList.toggle('map',i===1);[].forEach.call(document.querySelectorAll('.top button'),function(b){b.classList.toggle('on',Number(b.dataset.m)===i)});hideTip()}
  document.querySelector('.top').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setMode(Number(b.dataset.m))});
  document.addEventListener('keydown',function(e){if(e.key==='m'||e.key==='M')setMode(mode?0:1)});
@@ -144,6 +145,7 @@
   var soon=A.ALL.filter(function(x){return x._d!==null&&x._d>=0&&x._d<=14}).sort(function(a,b){return a._d-b._d}).slice(0,16);
   var h2=soon.map(function(x){return '<a href="'+A.href(x)+'" target="_blank" rel="noopener"><em>D-'+x._d+'</em>'+A.esc(x.org)+' · '+A.esc(A.clean(x.title))+'</a>'}).join('');$('tk').innerHTML=h2+h2})();
  var mq=/[?&]mode=(\d)/.exec(location.search);if(mq&&mq[1]==='1'){mode=1;m=1;target=1;cv.classList.add('map');[].forEach.call(document.querySelectorAll('.top button'),function(b){b.classList.toggle('on',b.dataset.m==='1')});setText()}
+ var zq=/[?&]z=([^&]+)/.exec(location.search);if(zq){var zv=decodeURIComponent(zq[1]);if(KZ.some(function(z){return z[0]===zv}))select({t:'z',v:zv})}
  var sq=/[?&]sel=(.+?)(&|$)/.exec(location.search);if(sq){var v=decodeURIComponent(sq[1]);if(mode===0)select({t:'k',v:Number(v)});else select({t:'p',v:v})}
  requestAnimationFrame(frame);
 })();

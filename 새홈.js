@@ -10,7 +10,7 @@ module.exports = ({ 공고, 오늘글, 길, 막기, 쓰기, 뿌리, 멤버십켜
   // 자바스크립트 파일은 assets/ 로 내보낸다
   ['kmap.js', '분류.js', '홈.js', '목록.js'].forEach((f) => 쓰기('assets/' + f, 읽기(f)));
 
-  const 자료 = 공고.map((x) => ({ id: x.id, org: x.org, region: x.region || '', title: x.title, deadline: x.deadline, target: x.target || '' }));
+  const 자료 = 공고.map((x) => ({ id: x.id, org: x.org, region: x.region || '', title: x.title, deadline: x.deadline, target: x.target || '', cat: x.cat || '' }));
   const 데이터 = `<script>window.NOTICES=${JSON.stringify(자료).replace(/</g, '\\u003c')};window.TODAY=${JSON.stringify(오늘글)};window.__BASE=${JSON.stringify(길(''))};</script>`;
   const 글꼴 = '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">';
 

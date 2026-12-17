@@ -102,3 +102,6 @@ main.틀:has(.새홈){max-width:none;padding:0}
 .새홈 .ticker{background:var(--ink)}
 
 .새홈 .mapcredit{position:absolute;right:16px;bottom:56px;font-size:11px;color:var(--sub);opacity:.7;z-index:3;pointer-events:none;text-align:right;max-width:46vw}
+
+.새홈 .chips button.z{border-color:var(--브랜드);color:var(--브랜드);font-weight:800}
+.새홈 .chips button.z.on{background:var(--브랜드);color:#fff}
