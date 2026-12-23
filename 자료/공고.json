@@ -6116,11 +6116,11 @@
   "region": "경상",
   "title": "2027년 시군 문화예술 맞춤형 지원 사업 공고",
   "deadline": "2027-01-11",
-  "target": "",
+  "target": "2027년 시군비 지원을 받아 문화예술행사를 열 예정인 경남 지역 단체",
   "link": "https://www.gyeongnam.go.kr/index.gyeong?menuCd=DOM_000000135003009001&conTitle=&conGosiGbn=&conIfmStdt=2026-09-22&conIfmEnddt=2026-12-23&pageLine=10&page=1&mode=view&sno=56528&gosiGbn=A&searchCnt=4",
   "posted": "2026-12-23",
-  "summary": "",
-  "benefit": ""
+  "summary": "경남 시군비 지원을 받아 2027년에 열 예정인 문화예술행사의 지원 단체를 모집한다. 도비 총 11억 4,100만 원 규모로 시군 행사 개최비를 지원하며, 도비와 시군비를 1:1 이상 매칭해야 하고 지원 한도는 매칭 비율에 따라 다르다. 2027년 1월 4일부터 11일 18시까지 단체 소재지 시군의 문화예술 담당부서에 신청하고, 도에는 직접 낼 수 없다.",
+  "benefit": "시군 문화예술행사 개최비 지원(도비 총 11억 4,100만 원, 시군비 1:1 이상 매칭)"
  },
  {
   "id": "19565424",
@@ -6249,19 +6249,6 @@
   "target": "",
   "link": "https://thinkyou.co.kr/contest/68665/?page=1&pagesize=45&serstatus=&serdivision=&serfield=&sertarget=&serprizeMoney=&seritem=0&searchstr=",
   "posted": "2026-12-14",
-  "summary": "",
-  "benefit": ""
- },
- {
-  "id": "6e70c4f1",
-  "cat": "예술 공모전·모집",
-  "org": "울산 북구청",
-  "region": "울산",
-  "title": "울산광역시 북구 이화정 청소년 창작센터 운영기관 모집 공고",
-  "deadline": "2027-01-12",
-  "target": "",
-  "link": "https://eminwon.bukgu.ulsan.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=45857&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
-  "posted": "2026-12-23",
   "summary": "",
   "benefit": ""
  },
@@ -6467,11 +6454,11 @@
   "region": "서울",
   "title": "「승룡이네집」청년 입주작가 모집 공고",
   "deadline": "2027-01-15",
-  "target": "",
+  "target": "공고일 기준 만 19~39세 청년 예술작가(기성·예비), 개인 창작 공간이 없는 사람, 강동구민 우대",
   "link": "https://www.gangdong.go.kr/web/newportal/notice/01/59759",
   "posted": "2026-12-16",
-  "summary": "",
-  "benefit": ""
+  "summary": "서울 강동구가 강풀만화거리 승룡이네집 공동 작업실에 입주할 청년 예술작가 2명을 모집한다. 입주 기간은 2027년 2월 1일부터 1년(예정)이며 연장 심사를 거쳐 최대 5년까지 가능하고, 사용료 연 714,290원(부가세 별도, 예정)과 수도·전기요금을 내며 월 1회 이상 주민 문화프로그램을 운영해야 한다. 2027년 1월 15일 17시까지 담당자 전자우편으로 신청서를 낸다.",
+  "benefit": "공동 작업실 입주(1년, 연장 심사 후 최대 5년, 사용료 본인 부담)"
  },
  {
   "id": "b7cf194f",
@@ -6493,11 +6480,11 @@
   "region": "경남",
   "title": "지역문화예술육성지원사업 공고",
   "deadline": "2027-01-15",
-  "target": "",
+  "target": "경상남도에 주소를 둔 전문예술인, 경남 소재 전문예술법인·전문예술단체",
   "link": "https://www.gcaf.or.kr/bbs/board.php?bo_table=sub3_7&wr_id=2268",
   "posted": "2026-12-21",
-  "summary": "",
-  "benefit": ""
+  "summary": "경상남도 전문예술인과 전문예술단체의 창작·발표 활동을 지원하는 2027년 지역문화예술육성지원사업이다. 개인은 300만 원 또는 500만 원 정액, 단체는 500만 원 정액 또는 600만~1,000만 원 이내를 지원하며 단체는 보조금의 10%를 자부담한다. 2027년 1월 15일 17시까지 NCAS로 신청한다.",
+  "benefit": "개인 300만·500만 원 정액, 단체 500만 원 정액 또는 600만~1,000만 원 이내"
  },
  {
   "id": "4e6321fc",
@@ -6506,11 +6493,11 @@
   "region": "서울",
   "title": "2027년 국립정동극장 지역 문화예술 활성화를 위한 기획공연 지역 투어 사업 공모",
   "deadline": "2027-01-15",
-  "target": "",
+  "target": "서울을 제외한 전국의 문화예술회관 등 주요 문화공간",
   "link": "https://www.jeongdong.or.kr/portal/bbs/B0000240/view.do;jsessionid=B7B88B0DDE728B71F7918CE1E1304CB8?nttId=12193&menuNo=200015&pageIndex=1",
   "posted": "2026-12-22",
-  "summary": "",
-  "benefit": ""
+  "summary": "국립정동극장이 2027년 기획공연 지역 투어를 함께할 지역 공연장을 공모한다. 선정된 공연장은 작품별 초청 경비의 약 30~40%를 부담하고 나머지는 국립정동극장이 부담한다. 2027년 1월 15일 17시까지 전자우편으로 참여신청서와 운영계획서, 공연장 자료를 낸다.",
+  "benefit": "국립정동극장 작품 초청 경비의 약 60~70%를 국립정동극장이 부담"
  },
  {
   "id": "99dc5877",
@@ -6701,10 +6688,10 @@
   "region": "전국",
   "title": "[갤러리티] 2027 상반기 전시작가 공모 OPEN CALL",
   "deadline": "2027-01-17",
-  "target": "",
+  "target": "개인전 또는 단체전 경력이 있는 미술 작가(학생·동호회 제외)",
   "link": "https://www.gokams.or.kr:443/01_news/event_view.aspx?Idx=51597&flag=0&page=1&txtKeyword=&ddlKeyfield=T",
   "posted": "2026-12-17",
-  "summary": "",
+  "summary": "갤러리티가 2027년 상반기 전시를 함께할 미술 작가를 이머징(만 39세 이하) 3명, 넥스트(만 40세 이상) 2명으로 나누어 모집한다. 모집 분야는 회화, 조소, 사진, 판화, 디지털 아트이며 접수 기간은 2027년 1월 17일까지다. 자세한 공모요강과 접수 방법은 주최 측 안내 링크에서 확인한다.",
   "benefit": ""
  },
  {
@@ -6831,11 +6818,11 @@
   "region": "전국",
   "title": "<국립무용단 안무가 프로젝트> 모집 공고",
   "deadline": "2027-01-19",
-  "target": "",
+  "target": "한국무용 전공자(최근 3년간 한국무용 바탕 안무 창작 경험자 우대)",
   "link": "https://www.ntok.go.kr/ntok/na/ntt/selectNttInfo.do?mi=21053&bbsId=12032&nttSn=1002109",
   "posted": "2026-12-21",
-  "summary": "",
-  "benefit": ""
+  "summary": "국립무용단이 한국무용 기반 신진 안무가를 뽑는 안무가 프로젝트 5기 참여자를 모집한다. 선정자는 30분 이내 안무작을 2027년 11월 국립극장 달오름극장에서 초연하며, 창·제작 지원과 멘토링, 안무 사례비를 받는다. 접수는 2027년 1월 13일부터 19일 17시까지 전자우편으로만 한다.",
+  "benefit": "달오름극장 초연 기회, 창·제작 지원, 전문 멘토링, 안무 사례비(별도 계약)"
  },
  {
   "id": "19242115",
@@ -6883,24 +6870,11 @@
   "region": "전국",
   "title": "2027년 DAC Artist(두산아트센터 아티스트) 공모 안내(1.4~...",
   "deadline": "2027-01-20",
-  "target": "",
+  "target": "40세 이하(1987년생부터) 대한민국 국적 개인 창작자, 학교 작품 외 2개 작품 이상 창작 경험자",
   "link": "https://www.doosanartcenter.com/ko/customer/notice/4671?",
   "posted": "2026-12-17",
-  "summary": "",
-  "benefit": ""
- },
- {
-  "id": "3b0a92f1",
-  "cat": "예술 공모전·모집",
-  "org": "서울특별시청",
-  "region": "서울",
-  "title": "2027년도 태양광 발전시설 사용 및 대부요율 공고",
-  "deadline": "2027-01-20",
-  "target": "",
-  "link": "https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=472717&cntPerPage=10&curPage=1",
-  "posted": "2026-12-22",
-  "summary": "",
-  "benefit": ""
+  "summary": "두산아트센터가 공연 분야 젊은 창작자 2명을 DAC Artist로 선정해 창작 활동을 지원한다. 지원 내용은 공연제작비, 공연장(Space111) 4주와 연습실 6주, 기획·제작·홍보, 해외연수이며 공연 기간은 2028년 9~11월이다. 2027년 1월 4일부터 20일 15시까지 두산아트센터 홈페이지에서 신청한다.",
+  "benefit": "공연제작비, 공연장 4주·연습실 6주, 기획·제작·홍보 지원, 해외연수"
  },
  {
   "id": "b5e9d2a2",
@@ -6935,11 +6909,11 @@
   "region": "경기",
   "title": "2027년 작은미술관 전시신청 모집 공모",
   "deadline": "2027-01-21",
-  "target": "",
+  "target": "공고일 기준 안성시 거주자, 지역대학 재·휴학생, 지역 내 직장인·단체",
   "link": "http://eminwon.anseong.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=75732&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-21",
-  "summary": "",
-  "benefit": ""
+  "summary": "안성시 작은미술관(결갤러리·시옷갤러리)에서 2027년에 전시할 작가와 단체 25팀 안팎을 모집한다. 전시 기간은 2027년 4월 6일부터 12월 12일 중 1~4주(7~8월 제외)이며 전시 공간과 홍보를 지원하고, 운송·설치와 작품 관리, 보험은 지원하지 않는다. 2027년 1월 12일부터 21일 17시까지 방문 또는 전자우편으로 접수한다.",
+  "benefit": "전시 공간, 보도자료·온라인 홍보, 현수막·리플렛 제작 지원"
  },
  {
   "id": "b298bcd4",
