@@ -51,7 +51,7 @@
  window.addEventListener('resize',resize);
 
  // ── 글/칩/패널 ──
- var KZ=[['오디션','오디션'],['채용','채용']],zc={};KZ.forEach(function(z){zc[z[0]]=A.ALL.filter(function(x){return x._k===z[0]&&(x._d===null||x._d>=0)}).length});
+ var KZ=[['오디션','오디션'],['채용','채용'],['강사','강사']],zc={};KZ.forEach(function(z){zc[z[0]]=A.ALL.filter(function(x){return x._k===z[0]&&(x._d===null||x._d>=0)}).length});
  function setText(){var h=$('h1'),p=$('pl');h.classList.add('fade');p.classList.add('fade');
   setTimeout(function(){
    if(mode===0){h.innerHTML='장르별로 모아 본<br><em>'+total+'건의 지원사업</em>';p.innerHTML='AI가 공고를 읽고 비슷한 것끼리 <b>가까이</b> 모아 놨어요. 큰 점이나 장르 이름을 누르면 그 장르의 공고가 열려요.';$('s2').textContent=7;$('s2l').textContent='장르';$('hint').textContent='끌면 돌아가요 · 큰 점 = 장르 고르기 · 가까울수록 비슷한 공고'}
