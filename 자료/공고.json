@@ -5011,11 +5011,11 @@
   "region": "서울",
   "title": "아트센터예술의시간×만천명월예술인家 <한 달 예술학교 2026: 스크롤되지 않는 것 - 두루마리 편지> 참여자 모집 (~1/4)",
   "deadline": "2027-01-04",
-  "target": "",
+  "target": "금천구 거주 또는 생활권 65세 이상 여성 주민",
   "link": "https://gcfac.or.kr/board/noticeDetail?notice_gb=&board_seq=9413&gcfac_menu_cd=U0139&currRow=1&scType=all&srch_input=",
   "posted": "2026-12-15",
-  "summary": "",
-  "benefit": ""
+  "summary": "금천구에 살거나 생활권이 금천구인 65세 이상 여성 주민을 대상으로 여성 청소년과 함께하는 세대 통합 예술 워크숍 참여자를 15명 내외 모집한다. 참가비는 무료이며 2027년 1월 7일부터 28일까지 매주 목요일 총 4회 진행한다. 2027년 1월 4일 18시까지 온라인 신청서로 선착순 접수한다.",
+  "benefit": "참가비 무료, 4회차 예술 워크숍(15명 내외)"
  },
  {
   "id": "298651ea",
@@ -5024,11 +5024,11 @@
   "region": "경기",
   "title": "2027년 수원아트스튜디오 푸른지대창작샘터 7기 레지던시 참여작가 공모",
   "deadline": "2027-01-04",
-  "target": "",
+  "target": "수원 연고 조건을 갖춘 국내(수원) 활동 시각 분야 작가",
   "link": "https://www.swcf.or.kr/?p=114&page=1&viewMode=view&idx=115184",
   "posted": "2026-12-21",
-  "summary": "",
-  "benefit": ""
+  "summary": "수원 연고 조건을 갖춘 시각 분야 작가(개인 또는 팀) 13인(팀)을 푸른지대창작샘터 7기 입주작가로 뽑는다. 작가 1인당 스튜디오 1실을 제공하며 참여기간은 2027년 2월부터 12월까지이고 관리비 월 5만원을 낸다. 2026년 12월 28일부터 2027년 1월 4일 정오까지 이메일로 접수한다.",
+  "benefit": "작가 1인당 스튜디오 1실, 시민예술교육 프로그램 진행 시 창작지원금"
  },
  {
   "id": "f6e8c856",
@@ -5037,11 +5037,11 @@
   "region": "경기",
   "title": "2027년 지동예술샘터 레지던시 프로그램 참여작가 공모",
   "deadline": "2027-01-04",
-  "target": "",
+  "target": "수원 연고 조건을 갖춘 전업 공예 예술가·로컬콘텐츠 창·제작자",
   "link": "https://www.swcf.or.kr/?p=114&page=1&viewMode=view&idx=115183",
   "posted": "2026-12-21",
-  "summary": "",
-  "benefit": ""
+  "summary": "수원 연고 조건을 갖춘 국내 공예 분야 예술가와 로컬콘텐츠 창·제작자를 지동예술샘터 입주작가로 모집하며 공예 분야는 6명을 뽑는다. 작업실 1실과 공용공간, 창작·기획활동 지원을 제공하고 관리비는 본인이 부담한다. 2026년 12월 28일부터 2027년 1월 4일 12시까지 이메일로 접수한다.",
+  "benefit": "작업실 1실(관리비 별도), 전시부스·교육실 등 공용공간, 창작·기획활동 지원"
  },
  {
   "id": "fb91b5e3",
@@ -5053,7 +5053,7 @@
   "target": "",
   "link": "https://eminwon.dong.daegu.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=62299&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-18",
-  "summary": "",
+  "summary": "대구 동구가 2027년 지방보조사업인 전통공예문화지원사업의 지원 대상을 모집한다. 2027년 1월 4일까지 방문 또는 우편으로 접수하며 자격과 지원 규모는 첨부 공고문에서 확인해야 한다.",
   "benefit": ""
  },
  {
@@ -5417,7 +5417,7 @@
   "target": "",
   "link": "https://eminwon.nam.daegu.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=40150&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-21",
-  "summary": "",
+  "summary": "대구 남구 대덕문화전당이 문화예술아카데미에서 가르칠 미술·음악·교양 분야 강사를 25명 이내로 공개 모집한다. 2027년 1월 4일부터 6일까지 대덕문화전당 사무실에서 접수하며 자격 등 세부 사항은 공고문에서 확인해야 한다.",
   "benefit": ""
  },
  {
@@ -5430,7 +5430,7 @@
   "target": "",
   "link": "https://eminwon.dalseo.daegu.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=57683&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-22",
-  "summary": "",
+  "summary": "대구 달서구가 2027년도 문화예술분야 보조사업의 지원 대상을 모집한다. 2027년 1월 6일까지 보탬e 시스템으로 접수하며 자체공모형은 방문 또는 이메일로 접수한다. 자격과 지원 규모는 첨부 공고문에서 확인해야 한다.",
   "benefit": ""
  },
  {
@@ -5534,7 +5534,7 @@
   "target": "",
   "link": "https://eminwon.buk.daegu.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=69940&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-22",
-  "summary": "",
+  "summary": "대구 북구가 지역문화예술 활성화 사업 등 2027년도 문화예술분야 지방보조금 지원사업을 공모한다. 2027년 1월 7일 18시까지 북구청 문화예술과에 방문 또는 우편으로 접수하며 자격과 지원 규모는 첨부 공고문에서 확인해야 한다.",
   "benefit": ""
  },
  {
@@ -5642,30 +5642,17 @@
   "benefit": "2027 화랑미술제 특별전 참여, 작품 운송·설치·철수 지원, 비평가 매칭 서평 및 아트토크 참여, 최종 3인 상금(대상 300만원·최우수상 200만원·우수상 100만원), KB스타상 협업·전시·홍보 지원"
  },
  {
-  "id": "fce24df1",
-  "cat": "예술 공모전·모집",
-  "org": "양주시청",
-  "region": "경기",
-  "title": "2027년 양주시 기업홍보관 전시 희망기업 모집 공고",
-  "deadline": "2027-01-08",
-  "target": "",
-  "link": "https://eminwon.yangju.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=69120&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
-  "posted": "2026-12-21",
-  "summary": "",
-  "benefit": ""
- },
- {
   "id": "b0a9bbb4",
   "cat": "예술 공모전·모집",
   "org": "한국만화영상진흥원",
   "region": "전국",
   "title": "2027년도 한국만화박물관 입체상영관 상영작 모집 공고",
   "deadline": "2027-01-08",
-  "target": "",
+  "target": "상영 권리를 보유한 3D 영상물(20분 미만) 제출 업체",
   "link": "https://www.komacon.kr/b_sys/index.asp?b_mode=view&b_code=4&b_sq=30924&s_cate=1&s_fld=&s_txt=&nowPage=1",
   "posted": "2026-12-18",
-  "summary": "",
-  "benefit": ""
+  "summary": "한국만화박물관 입체상영관에서 상영할 3D 효과의 20분 미만 영상물 1편을 모집한다. 1개사당 1편을 2027년 1월 8일 18시까지 이메일로 접수한다. 선정작은 1년간 상영 계약을 맺으며 상영료는 추정가격 이하에서 협상한다.",
+  "benefit": "상영 계약(추정가격 980만원, 부가세 포함, 협상 결정)"
  },
  {
   "id": "63518995",
@@ -6080,8 +6067,8 @@
   "target": "",
   "link": "https://www.gokams.or.kr:443/01_news/event_view.aspx?Idx=51572&flag=0&page=1&txtKeyword=&ddlKeyfield=T",
   "posted": "2026-12-14",
-  "summary": "",
-  "benefit": ""
+  "summary": "한국토지주택공사 부산울산지역본부가 울산다운2 A-10BL과 울산태화강변 A-2BL 공동주택에 설치할 미술작품을 3개 공모단위로 공모한다. 공모금액은 4,000만~4,500만원이며 공고 기간은 2027년 1월 11일까지이다. 자격과 작품 제출 일시는 LH 공고에서 확인해야 한다.",
+  "benefit": "작품 제작·설치 공모금액: 2개 단위 각 4,500만원, 1개 단위 4,000만원"
  },
  {
   "id": "429ec117",
