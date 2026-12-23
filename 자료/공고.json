@@ -637,19 +637,6 @@
   "benefit": ""
  },
  {
-  "id": "64eb4fb3",
-  "cat": "예술강사·심사위원 모집",
-  "org": "보성군청",
-  "region": "전남",
-  "title": "보성군 작은영화관 수탁기관 선정 심사위원(후보자) 공개모집 공고",
-  "deadline": "2026-12-24",
-  "target": "",
-  "link": "https://eminwon.boseong.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=38622&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
-  "posted": "2026-12-18",
-  "summary": "",
-  "benefit": ""
- },
- {
   "id": "e344d3c5",
   "cat": "예술인 지원·공모",
   "org": "서울문화재단",
@@ -672,8 +659,8 @@
   "target": "",
   "link": "https://www.culture.go.kr/portal/cltBnf/cltSup/view.do?viewTp=2&rcrtSn=212916&menuNo=200104&sSort=2&pageIndex=2",
   "posted": "2026-03-18",
-  "summary": "",
-  "benefit": ""
+  "summary": "강원문화재단의 에스엘알렌트 협력 강원 영상인 장비대여 할인지원 운영공고이다. 신청기간은 2026년 3월 18일부터 12월 24일까지이다. 세부 내용은 주관기관 안내를 확인해야 한다.",
+  "benefit": "장비대여 할인"
  },
  {
   "id": "dbd4cccf",
@@ -1488,11 +1475,11 @@
   "region": "전북",
   "title": "2027년 금암도서관 『도서관 內 미술관』상반기 전시 참여작가 모집 공고",
   "deadline": "2026-12-27",
-  "target": "",
+  "target": "3년 이내 개인전 또는 단체전 1회 이상 실적이 있는 작가(2026년 참여작가 제외)",
   "link": "http://eminwon.jeonju.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=119467&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-15",
-  "summary": "",
-  "benefit": ""
+  "summary": "최근 3년 이내에 개인전 또는 단체전을 1회 이상 연 작가가 대상이며, 2026년 참여작가는 제외한다. 전주시 금암도서관의 2027년 상반기 전시에 참여할 4팀(개인 또는 단체)을 뽑고 홍보와 보험 가입을 지원한다. 2026년 12월 27일 18시까지 이메일로 접수한다.",
+  "benefit": "전시 기회, 온·오프라인 홍보, 보험 가입 지원"
  },
  {
   "id": "59e3824e",
@@ -1883,19 +1870,6 @@
   "posted": "2026-12-11",
   "summary": "서울영상위원회가 국내외 시나리오 작가(기성 및 신인)를 대상으로 시나리오 작가존 오픈집필실 2027년 1월 입주자 12명을 모집한다. 입주자는 전자식 추첨으로 정하며, 추첨은 2026년 12월 29일 오후 3시에 진행하고 최종 발표는 12월 30일 서울영상위원회 홈페이지에 게시한다. 신청은 2026년 12월 28일 18시까지 서울영상위원회 홈페이지에서 온라인으로 한다.",
   "benefit": "시나리오 작가존 오픈집필실 2027년 1월 입주"
- },
- {
-  "id": "b43a44b8",
-  "cat": "예술 공모전·모집",
-  "org": "함양군청",
-  "region": "경남",
-  "title": "2인 이상 견적제출 안내 공고 (용추문화예술특화타운 조성사업 건설폐기물처..",
-  "deadline": "2026-12-28",
-  "target": "",
-  "link": "https://eminwon.hygn.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=41871&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
-  "posted": "2026-12-21",
-  "summary": "",
-  "benefit": ""
  },
  {
   "id": "19eefb00",
@@ -2840,11 +2814,11 @@
   "region": "부산",
   "title": "을숙도 예술공감 공모 공고",
   "deadline": "2026-12-29",
-  "target": "",
+  "target": "부산·경남 지역 음악 분야 전문 예술단체",
   "link": "https://eminwon.saha.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=46850&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-15",
-  "summary": "",
-  "benefit": ""
+  "summary": "음악 분야에서 전문 공연 활동을 하는 부산·경남 지역 예술단체가 대상이다. 15개 공연팀을 선정해 공연당 50만~150만원 이내의 공연료를 지급하고 무료 대관과 홍보를 지원한다. 2026년 12월 29일 18시까지 이메일로 접수한다.",
+  "benefit": "공연당 50만~150만원 이내 공연료, 무료 대관, 홍보"
  },
  {
   "id": "5ed877c5",
@@ -3740,7 +3714,7 @@
   "target": "",
   "link": "http://eminwon.seogu.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=53239&homepage_pbs_yn=Y&subCheck=Y&not_ancmt_se_code=01,02,03,04,05",
   "posted": "2026-12-21",
-  "summary": "",
+  "summary": "대전 서구가 2027년 제1회차 청춘컬렉션에 참여할 청년예술작가 12명을 모집한다. 모집부문은 서양화·동양화 등 회화와 벽면에 전시할 수 있는 조소·공예 등 조형작품이며, 자격은 공고문에서 확인해야 한다. 접수는 2026년 12월 24일부터 31일까지 이메일로 한다.",
   "benefit": ""
  },
  {
@@ -3753,7 +3727,7 @@
   "target": "",
   "link": "https://stheater.or.kr/community-notice/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177137392&t=board",
   "posted": "2026-12-21",
-  "summary": "",
+  "summary": "서울연극협회의 2027년 제1차 서울공연전단마케팅사업에 참여할 단체를 접수한다. 사용료는 정회원 단체 74,250원, 비회원 단체 110,000원(부가세 포함)이다. 2026년 12월 24일 17시까지 협회 홈페이지의 신청 절차에 따라 접수한다.",
   "benefit": ""
  },
  {
@@ -3763,11 +3737,11 @@
   "region": "경기",
   "title": "창작지원 진행 2027년 경기창작캠퍼스 정규 레지던시 입주예술인 모집 공고",
   "deadline": "2026-12-31",
-  "target": "",
+  "target": "만 19세 이상 시각예술·융복합 예술인 및 단체(지원금 600만원 이상 또는 레지던시 3개월 이상 실적)",
   "link": "https://www.ggcf.kr/boards/businessNotices/articles/21781",
   "posted": "2026-12-17",
-  "summary": "",
-  "benefit": ""
+  "summary": "시각예술과 시각예술 기반 융복합 분야의 만 19세 이상 예술인·단체 중 공공 지원금 600만원 이상 수령 또는 공공 레지던시 3개월 이상 입주 실적이 있는 경우가 대상이다. 개인 18명과 단체 2팀을 무작위 추첨으로 뽑아 2027년 3월부터 8월까지 창작·거주공간을 제공하며 사용료와 관리비는 입주자가 낸다. 2026년 12월 31일 17시까지 온라인으로 신청한다.",
+  "benefit": "창작·거주공간 제공(월 사용료·관리비 부담)"
  },
  {
   "id": "2b4633b9",
