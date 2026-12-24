@@ -84,6 +84,18 @@ const 제외패턴 = (제외설정.제목패턴 || []).map((p) => new RegExp(p))
 const 안내글인가 = (x) => (제외설정.기관 || []).includes(x.org) || (제외설정.번호 || []).includes(x.id) || 제외패턴.some((r) => r.test(String(x.title || '').trim()));   // 공고가 아닌 글
 const 공고 = 살아있는.filter((x) => !모음인가(x) && !안내글인가(x))
   .sort((a, b) => (a.deadline === '상시') - (b.deadline === '상시') || a.deadline.localeCompare(b.deadline));
+// 마감된 공고(2026-12-24 영감 결정): 목록·첫 화면·건수에는 넣지 않고, 공고 글만 '마감' 표시를 달아 남긴다. 가리는 규칙은 접수 중인 공고와 같다.
+const 지난 = (() => {
+  const 산번호 = new Set(살아있는.map((x) => x.id));
+  const 같은글 = (x) => x.link + '|' + x.title;
+  const 본글 = new Set(살아있는.map(같은글));
+  return require('./지난공고.js')({ 뿌리, 자료경로, 오늘글 })
+    .filter((x) => !산번호.has(x.id))
+    .map((x) => ({ ...x, title: 제목정리(x.title) || x.title, region: 모음.이름.some((n) => (x.region || '').includes(n)) || /^모음/.test(x.region || '') ? '' : x.region }))
+    .filter((x) => !모음인가(x) && !안내글인가(x) && !모음.이름.some((n) => [x.title, x.summary, x.benefit].join(' ').includes(n)))
+    .sort((a, b) => b.deadline.localeCompare(a.deadline))
+    .filter((x) => { const k = 같은글(x); if (본글.has(k)) return false; 본글.add(k); return true; });
+})();
 const 상시수 = 공고.filter((x) => x.deadline === '상시').length;
 // 인스타 카드뉴스 중 인기 있는 것 (조사 봇이 자료/추천.json 과 자료/추천/ 이미지를 내보낸다. 없으면 배너를 그리지 않는다)
 // 홈페이지 쪽 추천 배너 제외 목록(자료/추천제외.json: 공고 번호 배열). 카드 이미지에 지난 날짜가 박혀 있거나 규칙에 맞지 않는 카드를 급히 뺄 때 쓴다. 조사 봇이 덮어쓰는 추천.json 과 따로 둔다.
@@ -221,6 +233,12 @@ i{font-style:normal}
 .위{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
 .디{display:inline-block;font-size:12.5px;font-weight:800;padding:3px 11px;border-radius:999px;background:var(--연함);color:var(--깊음);white-space:nowrap}
 .디.급{background:var(--브랜드);color:var(--브랜드글)}
+.디.끝{background:#E4E7EF;color:var(--sub)}
+.마감안내{margin:0 0 20px;padding:15px 17px;border-radius:14px;background:#fff;border:1px solid #C9D0E0;font-size:15px;line-height:1.7}
+.마감안내 b{display:block}
+.접수중 ul{padding:0;list-style:none}
+.접수중 li{padding:11px 0;border-bottom:1px solid #E4E7EF;line-height:1.5}
+.접수중 li small{display:block;color:var(--sub);font-size:13px}
 .마감일{font-size:13px;color:var(--sub)}
 .카드 h3{font-size:17px;line-height:1.45;margin:0 0 7px;font-weight:800;letter-spacing:-.02em}
 .곳{font-size:13.5px;color:var(--sub)}
@@ -679,37 +697,48 @@ const 추가글 = (() => {
 })();
 // 요약이 한 줄이라도 있는 공고만 '충실한 페이지'로 본다. 요약이 없는 페이지는 사이트 안에서는 보이지만 검색 노출(색인)과 사이트맵에서는 뺀다.
 const 충실한가 = (x) => !!(x.summary && x.summary.trim());
-공고.forEach((x) => {
+const 해날짜 = (d) => `${d.slice(0, 4)}년 ${날짜짧게(d)}`;
+const 접수중목록 = (x) => {
+  const 열림 = 공고.filter((y) => y.deadline === '상시' || 남은날(y.deadline) >= 3);
+  const 고른 = [...열림.filter((y) => y.cat === x.cat), ...열림.filter((y) => y.cat !== x.cat)].slice(0, 5);
+  if (!고른.length) return '';
+  return `<section class="일반글 접수중"><h2>지금 접수 중인 공고</h2><ul>${고른.map((y) => `<li><a href="${길(`/notice/${y.id}/`)}">${막기(y.title)}</a><small>${막기(y.org)} · ${y.deadline === '상시' ? '상시 접수' : 날짜짧게(y.deadline) + ' 마감'}</small></li>`).join('')}</ul></section>`;
+};
+const 공고쪽 = (x, 끝) => {
   const 정보 = [
     x.benefit && ['지원 내용', 막기(x.benefit), '혜택행'],
     ['기관', 막기(x.org)],
     x.region && ['지역', 막기(x.region)],
     x.target && ['지원 대상', 막기(x.target)],
-    ['마감', x.deadline === '상시' ? '상시 접수' : 날짜짧게(x.deadline)],
+    ['마감', x.deadline === '상시' ? '상시 접수' : 끝 ? 해날짜(x.deadline) : 날짜짧게(x.deadline)],
     x.posted && ['게시일', 날짜짧게(x.posted)],
   ].filter(Boolean);
   const 본문 = `<article class="상세">
   <a class="뒤로" href="${길('/notices/')}">← 공고 목록</a>
-  <div class="위"><span class="디${급함(x.deadline) ? ' 급' : ''}" data-d="${x.deadline}" id="딱지">${딱지글(x.deadline)}</span></div>
+  <div class="위"><span class="디${끝 ? ' 끝' : 급함(x.deadline) ? ' 급' : ''}" data-d="${x.deadline}" id="딱지">${끝 ? '마감됨' : 딱지글(x.deadline)}</span></div>
   <h1>${막기(x.title)}</h1>
+  ${끝 ? `<p class="마감안내"><b>${해날짜(x.deadline)}에 마감된 공고예요.</b>기록으로 남겨 둡니다. 같은 사업이 다시 열리는지는 기관 공지를 확인해 주세요. <a href="${길('/notices/')}">접수 중인 공고 보기 →</a></p>` : ''}
   <a class="단추 주 원문단추 위쪽" href="${막기(x.link)}" target="_blank" rel="noopener noreferrer">원문 보러 가기 <span aria-hidden="true">→</span></a>
   <dl class="정보">${정보.map(([이름, 값, 클래스]) => `<div${클래스 ? ` class="${클래스}"` : ''}><dt>${이름}</dt><dd>${값}</dd></div>`).join('')}</dl>
-  <p class="출처줄"><span class="라벨">원문</span><b>${막기(x.org)}</b>의 공고 · ${막기(호스트(x.link))}<br>${x.summary || x.benefit ? '요약과 지원내용은 이 원문을 읽고 정리했어요.' : '이 공고의 요약은 원문을 읽고 정리하는 중이에요.'}</p>
-  ${x.summary ? `<p class="요약">${막기(x.summary)}</p>` : `<p class="요약 없음글">요약을 준비하고 있어요. 자세한 내용은 원문에서 확인해 주세요.</p>`}
+  <p class="출처줄"><span class="라벨">원문</span><b>${막기(x.org)}</b>의 공고 · ${막기(호스트(x.link))}${x.summary || x.benefit ? '<br>요약과 지원내용은 이 원문을 읽고 정리했어요.' : 끝 ? '' : '<br>이 공고의 요약은 원문을 읽고 정리하는 중이에요.'}</p>
+  ${x.summary ? `<p class="요약">${막기(x.summary)}</p>` : 끝 ? '' : `<p class="요약 없음글">요약을 준비하고 있어요. 자세한 내용은 원문에서 확인해 주세요.</p>`}
   ${추가글(x.id)}
-  ${로그인 ? `<div style="margin-top:12px">${로그인.관심단추(x.id)}</div>` : ''}
-  <p class="안내">지원 조건, 금액, 마감 시각은 바뀔 수 있어요. 지원 전에 꼭 원문 공고에서 다시 확인해 주세요.</p>
+  ${로그인 && !끝 ? `<div style="margin-top:12px">${로그인.관심단추(x.id)}</div>` : ''}
+  ${끝 ? '' : '<p class="안내">지원 조건, 금액, 마감 시각은 바뀔 수 있어요. 지원 전에 꼭 원문 공고에서 다시 확인해 주세요.</p>'}
 </article>
-${자료실.관련(자료실설정['공고상세에_넣을_자료'] || [])}
+${끝 ? 접수중목록(x) : ''}
+${끝 ? '' : 자료실.관련(자료실설정['공고상세에_넣을_자료'] || [])}
 ${광고칸('공고상세')}
-<script>(function(){var b=document.getElementById('딱지'),d=b.dataset.d;if(d==='상시')return;var o=new Date();o.setHours(0,0,0,0);var n=Math.round((new Date(d+'T00:00:00')-o)/86400000);b.textContent=n<0?'마감됨':n===0?'오늘 마감':'D-'+n;b.classList.toggle('급',n<=3)})();</script>`;
+${끝 ? '' : `<script>(function(){var b=document.getElementById('딱지'),d=b.dataset.d;if(d==='상시')return;var o=new Date();o.setHours(0,0,0,0);var n=Math.round((new Date(d+'T00:00:00')-o)/86400000);b.textContent=n<0?'마감됨':n===0?'오늘 마감':'D-'+n;b.classList.toggle('급',n<=3)})();</script>`}`;
   쓰기(`notice/${x.id}/index.html`, 틀({
-    제목: `${x.title} · 아티스트 코치`,
-    설명: `${x.org} · ${x.deadline === '상시' ? '상시 접수' : 날짜짧게(x.deadline) + ' 마감'} · ${x.benefit || x.summary || x.title}`.slice(0, 150),
+    제목: `${끝 ? '[마감] ' : ''}${x.title} · 아티스트 코치`,
+    설명: `${x.org} · ${x.deadline === '상시' ? '상시 접수' : 끝 ? 해날짜(x.deadline) + ' 마감된 공고' : 날짜짧게(x.deadline) + ' 마감'} · ${x.benefit || x.summary || x.title}`.slice(0, 150),
     경로: `/notice/${x.id}/`, 본문,
     색인: 충실한가(x),   // 요약이 있어야 검색에 노출한다. 요약이 없으면 noindex
   }));
-});
+};
+공고.forEach((x) => 공고쪽(x, false));
+지난.forEach((x) => 공고쪽(x, true));
 
 // ───────── 소개 · 404 ─────────
 쓰기('about/index.html', 틀({
@@ -723,7 +752,7 @@ ${광고칸('공고상세')}
   <h2>이 사이트가 하는 일</h2>
   <ul>
     <li>문화재단, 지자체, 문화예술 기관이 낸 지원사업·공모 공고를 모아 마감일 순서로 보여 드립니다.</li>
-    <li>마감일과 기관 원문 링크가 확인된 공고만 올립니다. 마감이 지난 공고는 자동으로 내려갑니다.</li>
+    <li>마감일과 기관 원문 링크가 확인된 공고만 올립니다. 마감이 지난 공고는 목록에서 빠지고, 공고 글은 '마감' 표시를 달고 남습니다.</li>
     <li>공고마다 기관 원문을 읽고 요약과 지원 내용을 정리합니다. 원문에서 확인한 사실만 적고, 확인하지 못한 금액은 비워 둡니다.</li>
     <li>다른 사이트의 요약을 옮기지 않으며, 링크는 항상 기관이 올린 원문으로 연결합니다.</li>
   </ul>
@@ -763,7 +792,7 @@ if (스토어켜짐 && (상품설정.상품 || [])[0]) {
 }
 쓰기('404.html', 틀({
   제목: '페이지를 찾을 수 없어요 · 아티스트 코치', 설명: '페이지를 찾을 수 없어요.', 경로: '/404.html', 색인: false,
-  본문: `<section class="일반글"><h1>찾는 페이지가 없어요.</h1><p>공고가 마감돼 내려갔거나 주소가 바뀌었을 수 있어요.</p><a class="단추 주" href="${길('/')}">공고 목록으로 가기</a></section>`,
+  본문: `<section class="일반글"><h1>찾는 페이지가 없어요.</h1><p>공고가 내려갔거나 주소가 바뀌었을 수 있어요.</p><a class="단추 주" href="${길('/')}">공고 목록으로 가기</a></section>`,
 }));
 
 // ───────── 스타일 · 로고 · 아이콘 · 검색엔진용 파일 ─────────
@@ -779,9 +808,10 @@ if (애드센스) 쓰기('ads.txt', `google.com, pub-${애드센스.replace('ca-
 `);
 쓰기('robots.txt', 검수용 ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${주소}/sitemap.xml\n`);
 if (검수용 && process.env.SITE_CNAME) 쓰기('CNAME', process.env.SITE_CNAME.trim() + '\n');
-// 사이트맵에는 마감이 사흘 안으로 다가온 공고는 넣지 않는다(곧 내려갈 주소를 구글이 늦게 찾아가면 '사이트맵 페이지 404' 알림이 온다). 페이지는 마감까지 그대로 열려 있다.
+// 마감된 공고도 페이지가 남으므로 사이트맵에 넣는다(2026-12-24). 마감된 글의 고친 날짜는 마감일로 적는다.
 쓰기('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  ['/', '/notices/', '/about/', '/terms/', '/privacy/', '/refund/', ...가이드결과.경로목록, ...자료실.경로목록, ...상품결과.경로목록, ...공고.filter(충실한가).filter((x) => x.deadline === '상시' || 남은날(x.deadline) >= 3).map((x) => `/notice/${x.id}/`)].map((u) => `  <url><loc>${주소}${u}</loc><lastmod>${오늘글}</lastmod></url>`).join('\n') + `\n</urlset>\n`);
+  ['/', '/notices/', '/about/', '/terms/', '/privacy/', '/refund/', ...가이드결과.경로목록, ...자료실.경로목록, ...상품결과.경로목록, ...공고.filter(충실한가).map((x) => `/notice/${x.id}/`)].map((u) => `  <url><loc>${주소}${u}</loc><lastmod>${오늘글}</lastmod></url>`)
+    .concat(지난.filter(충실한가).map((x) => `  <url><loc>${주소}/notice/${x.id}/</loc><lastmod>${x.deadline}</lastmod></url>`)).join('\n') + `\n</urlset>\n`);
 
 if (추천.length) {
   추천.forEach((r) => { fs.mkdirSync(path.join(결과, '추천'), { recursive: true }); fs.copyFileSync(path.join(추천폴더, r.image), path.join(결과, '추천', r.image)); });
@@ -819,4 +849,5 @@ const 요약수 = 공고.filter((x) => x.summary).length, 혜택수 = 공고.fil
 console.log(`\n  사이트를 만들었습니다 → ${결과}`);
 console.log(`  색       ${색설정.이름}  (브랜드 ${brand}, 단추 글씨 ${브랜드글 === ink ? '갈색' : '흰색'} ${대비(브랜드글, brand).toFixed(1)}, 링크 ${깊음} ${대비(깊음, 흰).toFixed(1)})`);
 console.log(`  원문이 아니라 뺀 공고  ${가림.length}건 (모음 사이트 링크·기관명). 원문 링크로 바뀌면 저절로 올라간다`);
+console.log(`  마감된 공고 글  ${지난.length}건 (검색 노출 ${지난.filter(충실한가).length}건)`);
 console.log(`  공고     ${공고.length}건 (상시 ${상시수}건, 7일 이내 ${곧마감.length}건)  ·  요약 ${요약수}건  ·  지원내용 ${혜택수}건  ·  기준일 ${오늘글}\n`);
