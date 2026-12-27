@@ -85,12 +85,17 @@ const 안내글인가 = (x) => (제외설정.기관 || []).includes(x.org) || (�
 const 공고 = 살아있는.filter((x) => !모음인가(x) && !안내글인가(x))
   .sort((a, b) => (a.deadline === '상시') - (b.deadline === '상시') || a.deadline.localeCompare(b.deadline));
 // 마감된 공고(2026-12-24 영감 결정): 목록·첫 화면·건수에는 넣지 않고, 공고 글만 '마감' 표시를 달아 남긴다. 가리는 규칙은 접수 중인 공고와 같다.
+// 마감된 뒤에 원문을 다시 읽고 채운 요약(2026-12-27 영감: "요약을 넣으면 되잖음"). 조사 봇 자료에 요약이 있으면 그것을 쓴다.
+// { 번호: { summary, benefit, deadline } } — deadline 은 자료의 마감일이 원문과 달랐던 것만 적는다.
+const 지난요약 = (() => { try { return JSON.parse(fs.readFileSync(path.join(뿌리, '자료', '지난요약.json'), 'utf8')); } catch (e) { return {}; } })();
+const 요약보충 = (x) => { const 보 = 지난요약[x.id]; return 보 && !String(x.summary || '').trim() ? { ...x, summary: 보.summary, benefit: x.benefit || 보.benefit || '', deadline: 보.deadline || x.deadline } : x; };
 const 지난 = (() => {
   const 산번호 = new Set(살아있는.map((x) => x.id));
   const 같은글 = (x) => x.link + '|' + x.title;
   const 본글 = new Set(살아있는.map(같은글));
   return require('./지난공고.js')({ 뿌리, 자료경로, 오늘글 })
     .filter((x) => !산번호.has(x.id))
+    .map(요약보충)
     .map((x) => ({ ...x, title: 제목정리(x.title) || x.title, region: 모음.이름.some((n) => (x.region || '').includes(n)) || /^모음/.test(x.region || '') ? '' : x.region }))
     .filter((x) => !모음인가(x) && !안내글인가(x) && !모음.이름.some((n) => [x.title, x.summary, x.benefit].join(' ').includes(n)))
     .sort((a, b) => b.deadline.localeCompare(a.deadline))
