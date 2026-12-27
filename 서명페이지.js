@@ -6,6 +6,7 @@
 // 웹 앱 주소는 자료/서명.json 의 '웹앱' 한 곳. 비어 있으면 '준비 중' 화면만 만든다. 시험: SITE_SIGN=http://127.0.0.1:8125/exec
 const fs = require('fs');
 const path = require('path');
+const 양식 = require('./서명.render.js');   // A4 양식 공용 코드 (원본: '서명 받기 연결/양식/render.js', 앱과 같은 것)
 
 module.exports = ({ 뿌리, 길, 쓰기, 막기 }) => {
   let 설정 = {};
@@ -44,7 +45,11 @@ dl{margin:0;display:grid;grid-template-columns:minmax(90px,30%) 1fr;gap:8px 12px
 dt{color:var(--sub)}
 dd{margin:0;white-space:pre-wrap}
 .sig{display:block;max-width:100%;width:300px;border:1px solid var(--line);border-radius:8px;background:#fff}
-@media print{body{background:#fff}.wrap{max-width:none;padding:0}.card{border:0;padding:0;margin-bottom:18px}.noprint{display:none!important}}`;
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}.card{border:0;padding:0;margin-bottom:18px}.noprint{display:none!important}}
+.wrap.wide{max-width:826px}
+.yg-docs{margin-bottom:14px}
+button.sub{display:block;width:100%;margin-top:10px}
+@media print{.wrap.wide{max-width:none}.wrap.wide .head,.wrap.wide .card{display:none!important}.yg-docs{margin:0}}`;
 
   const 속 = 주소
     ? '<div class="card"><p>문서를 불러오는 중이에요…</p></div><noscript><div class="card"><p>이 화면은 자바스크립트를 켜야 쓸 수 있어요.</p></div></noscript>'
@@ -60,7 +65,8 @@ dd{margin:0;white-space:pre-wrap}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>문서 서명 · 아티스트 코치</title>
 <link rel="icon" href="${길('/favicon.ico')}">
-<style>${모양}</style>
+<style>${모양}
+${양식.양식CSS}</style>
 </head>
 <body>
 <div class="wrap">
@@ -70,6 +76,6 @@ dd{margin:0;white-space:pre-wrap}
 ${주소 ? `<script src="${길('/sign/sign.js')}"></script>` : ''}
 </body>
 </html>`);
-  if (주소) 쓰기('sign/sign.js', fs.readFileSync(path.join(뿌리, '서명.client.js'), 'utf8'));
+  if (주소) 쓰기('sign/sign.js', ['서명.render.js', '서명.client.js'].map((f) => fs.readFileSync(path.join(뿌리, f), 'utf8')).join('\n'));
   console.log(`  서명 받기  /sign/ ${주소 ? '켜짐' : '준비 중(자료/서명.json 의 웹앱 주소가 비어 있음)'}`);
 };

@@ -1,4 +1,6 @@
 // /sign/ 화면 동작. 받은 제목·본문·칸 이름은 전부 textContent 로만 넣는다(HTML 로 해석하지 않는다).
+// 본문이 '@양식2' 로 시작하면 서명.render.js(콘텐츠 공장 봇의 양식 공용 코드, 앱과 같은 것)로 A4 문서를 그린다.
+// 만들 때 서명.render.js 와 이 파일을 이어 붙여 sign/sign.js 하나로 내보낸다.
 (function () {
   'use strict';
   var app = document.getElementById('app');
@@ -138,36 +140,73 @@
     return { k: String(f.k), label: String(f.label || f.k), required: !!f.required, type: type, input: input, node: el('label', { class: 'f' }, [el('span', { text: label }), input]) };
   }
 
+  // 물어볼 칸: 장부의 '칸' 그대로. A4 문서에 [[k]] 가 있는데 목록에 없으면 빈 채로 서명되지 않게 함께 묻는다.
+  function fieldList(d, drawn) {
+    var list = (Array.isArray(d['칸']) ? d['칸'] : []).filter(function (f) { return f && f.k && f.k !== '서명'; });
+    (drawn ? drawn['칸'] : []).forEach(function (k) {
+      if (list.some(function (f) { return String(f.k) === k; })) return;
+      list.push({ k: k, label: 양식기본라벨[k] || k, type: k === 'birth' ? 'date' : k === 'tel' ? 'tel' : 'text', required: true });
+    });
+    return list;
+  }
+  function docView(d, values, png) {
+    var labels = Object.create(null);
+    fieldList(d).forEach(function (f) { if (f.label) labels[f.k] = String(f.label); });
+    return 양식그리기(d['본문'], { '값': values, '서명': png, '라벨': labels });
+  }
+
   function form(d) {
-    var list = Array.isArray(d['칸']) ? d['칸'] : [];
-    var rows = list.filter(function (f) { return f && f.k; }).map(fieldRow);
+    var a4 = 양식인가(d['본문']);
+    var blank = a4 ? docView(d, null, '') : null;
+    if (a4) {
+      app.parentNode.classList.add('wide');
+      if (d['제목']) document.title = d['제목'];          // PDF 로 저장할 때 파일 이름이 된다
+    }
+    if (a4 && blank['남은값'].length) {
+      show(card(el('h1', { text: '아직 서명할 수 없어요' }), el('p', { text: '문서에 채워지지 않은 곳(노란 표시)이 있어요. 링크를 보낸 분께 알려 주세요.' })), blank.el);
+      return;
+    }
+    var rows = fieldList(d, blank).map(fieldRow);
     var sign = pad();
     var clearBtn = el('button', { type: 'button', text: '서명 지우기' });
     clearBtn.onclick = sign.clear;
     var agree = el('input', { type: 'checkbox' });
     var warn = el('p', { class: 'warn', role: 'alert' });
-    var send = el('button', { type: 'button', class: 'main', text: '서명하고 제출' });
+    var sendText = a4 ? '이대로 제출' : '서명하고 제출';
+    var send = el('button', { type: 'button', class: 'main', text: sendText });
+    var back = a4 ? el('button', { type: 'button', class: 'sub', text: '고치기' }) : null;
     var kakao = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp/i.test(navigator.userAgent);
+    var unsure = false;          // 앞선 제출이 저장됐는지 알 수 없는 상태
+    var ready = null;            // 검사를 통과한 값·서명
 
-    send.onclick = function () {
-      var values = {}, filled = [];
+    // 적은 값과 서명을 모은다. 빠진 것이 있으면 box 에 알리고 null
+    function collect(box) {
+      var values = Object.create(null), filled = [];
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
         var v = r.type === 'check' ? r.input.checked : r.input.value.trim();
-        if (r.required && !v) { warn.textContent = '‘' + r.label + '’ 칸을 ' + (r.type === 'check' ? '확인해' : '채워') + ' 주세요.'; r.input.focus(); return; }
-        Object.defineProperty(values, r.k, { value: v, enumerable: true, configurable: true, writable: true });
+        if (r.required && !v) { box.textContent = '‘' + r.label + '’ 칸을 ' + (r.type === 'check' ? '확인해' : '채워') + ' 주세요.'; r.input.focus(); return null; }
+        values[r.k] = v;
         filled.push({ label: r.label, value: r.type === 'check' ? (v ? '확인함' : '확인 안 함') : v });
       }
-      if (!sign.signed()) { warn.textContent = '서명 칸에 손가락이나 마우스로 서명해 주세요.'; return; }
-      if (!agree.checked) { warn.textContent = '맨 아래 동의에 체크해 주세요.'; agree.focus(); return; }
+      if (!sign.signed()) { box.textContent = '서명 칸에 손가락이나 마우스로 서명해 주세요.'; return null; }
       var png = sign.png();
-      if (!png) { warn.textContent = '서명을 지우고 조금 더 간단하게 해 주세요.'; return; }
-      if (JSON.stringify(values).length > 20000) { warn.textContent = '적은 내용이 너무 길어요. 줄여 주세요.'; return; }
+      if (!png) { box.textContent = '서명을 지우고 조금 더 간단하게 해 주세요.'; return null; }
+      if (JSON.stringify(values).length > 20000) { box.textContent = '적은 내용이 너무 길어요. 줄여 주세요.'; return null; }
+      box.textContent = '';
+      return { values: values, filled: filled, png: png };
+    }
+
+    send.onclick = function () {
+      var data = a4 ? ready : collect(warn);
+      if (!data) return;
+      if (!agree.checked) { warn.textContent = '동의에 체크해 주세요.'; agree.focus(); return; }
       warn.textContent = '';
       send.disabled = true; send.textContent = '제출하는 중이에요…';
-      var fail = function (text) { send.disabled = false; send.textContent = '서명하고 제출'; warn.textContent = text; };
-      var finish = function (time) { dirty = false; receipt(d, filled, png, time); };
-      var body = JSON.stringify({ a: 'sign', id: id, t: key, '값': values, '서명': png, '기기': navigator.userAgent.slice(0, 300) });
+      if (back) back.disabled = true;
+      var fail = function (text) { send.disabled = false; send.textContent = sendText; if (back) back.disabled = false; warn.textContent = text; };
+      var finish = function (time) { dirty = false; receipt(d, data, time); };
+      var body = JSON.stringify({ a: 'sign', id: id, t: key, '값': data.values, '서명': data.png, '기기': navigator.userAgent.slice(0, 300) });
       // 답을 못 받았어도 저장은 됐을 수 있어, 상태를 한 번 더 확인한다
       var recheck = function (text) {
         return getDoc().then(function (now) {
@@ -175,41 +214,63 @@
           else fail(text);
         }).catch(function () { fail(text); });
       };
-      var tried = send.getAttribute('data-unsure') === '1';
+      var tried = unsure;
       call(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).then(function (a) {
         if (a && a['완료']) finish(a['서명시각']);
         else if (tried) recheck((a && a['오류']) || '저장하지 못했어요. 다시 눌러 주세요.');
         else fail((a && a['오류']) || '저장하지 못했어요. 다시 눌러 주세요.');
       }).catch(function () {
-        send.setAttribute('data-unsure', '1');
+        unsure = true;
         recheck('연결이 끊겼어요. 인터넷을 확인하고 다시 눌러 주세요.');
       });
     };
 
+    var fields = rows.length ? card.apply(null, [el('h2', { text: '채워 주세요 (* 는 꼭 적는 칸)' })].concat(rows.map(function (r) { return r.node; }))) : null;
+    var signCard = card(el('h2', { text: '서명' }), sign.canvas,
+      el('div', { class: 'row' }, [el('span', { text: '칸 안에 손가락이나 마우스로 서명해 주세요.' }), clearBtn]));
+    var submitCard = card(el('label', { class: 'c' }, [agree, el('span', { text: '위 문서를 확인했고, 적은 내용과 서명, 서명 시각, 기기 정보가 이 문서를 보낸 곳에 저장되는 것에 동의합니다.' })]),
+      warn, send, back,
+      el('p', { class: 'note', text: '제출하면 고칠 수 없고 링크로 다시 볼 수 없어요. 제출 다음 화면에서 바로 저장해 두세요.' + (kakao ? ' 지금처럼 앱 안에서 열면 저장이 안 될 수 있어, 크롬이나 사파리에서 여는 것이 좋아요.' : '') }));
+
     app.oninput = function () { dirty = true; };
-    show(
-      card(el('h1', { text: d['제목'] || '문서' }), el('div', { class: 'body', text: d['본문'] || '' })),
-      rows.length ? card.apply(null, [el('h2', { text: '채워 주세요 (* 는 꼭 적는 칸)' })].concat(rows.map(function (r) { return r.node; }))) : null,
-      card(el('h2', { text: '서명' }), sign.canvas,
-        el('div', { class: 'row' }, [el('span', { text: '칸 안에 손가락이나 마우스로 서명해 주세요.' }), clearBtn])),
-      card(el('label', { class: 'c' }, [agree, el('span', { text: '위 문서를 확인했고, 적은 내용과 서명, 서명 시각, 기기 정보가 이 문서를 보낸 곳에 저장되는 것에 동의합니다.' })]),
-        warn, send,
-        el('p', { class: 'note', text: '제출하면 고칠 수 없고 링크로 다시 볼 수 없어요. 제출 다음 화면에서 바로 저장해 두세요.' + (kakao ? ' 지금처럼 앱 안에서 열면 저장이 안 될 수 있어, 크롬이나 사파리에서 여는 것이 좋아요.' : '') }))
-    );
+
+    if (!a4) {
+      show(card(el('h1', { text: d['제목'] || '문서' }), el('div', { class: 'body', text: d['본문'] || '' })), fields, signCard, submitCard);
+      return;
+    }
+
+    // A4 문서: 읽기 → 칸·서명 → 채워진 문서 확인 → 제출
+    var stepWarn = el('p', { class: 'warn', role: 'alert' });
+    var next = el('button', { type: 'button', class: 'main', text: '채운 문서 확인하기' });
+    var pages = blank.el.children.length;
+    var intro = card(el('h1', { text: d['제목'] || '문서' }),
+      el('p', { class: 'note', text: '문서 ' + pages + '건이에요. 읽은 뒤 아래에서 칸을 채우고 서명은 한 번만 하면 됩니다.' }));
+    function write() { show(intro, blank.el, fields, signCard, card(stepWarn, next)); }
+    next.onclick = function () {
+      ready = collect(stepWarn);
+      if (!ready) return;
+      agree.checked = false; warn.textContent = '';
+      show(card(el('h1', { text: '채워진 문서를 확인해 주세요' }), el('p', { class: 'note', text: '아직 제출 전이에요. 틀린 곳이 있으면 맨 아래 ‘고치기’를 눌러 주세요.' })),
+        docView(d, ready.values, ready.png).el, submitCard);
+    };
+    back.onclick = function () { write(); (fields || signCard).scrollIntoView(); };
+    write();
   }
 
-  function receipt(d, filled, png, time) {
-    var dl = el('dl', {});
-    filled.forEach(function (f) { dl.appendChild(el('dt', { text: f.label })); dl.appendChild(el('dd', { text: f.value || '-' })); });
+  function receipt(d, data, time) {
     var print = el('button', { type: 'button', class: 'main', text: '인쇄 · PDF로 저장' });
     print.onclick = function () { window.print(); };
     app.oninput = null;
-    show(
-      el('div', { class: 'card noprint' }, [el('h1', { text: '서명이 제출됐어요' }), print,
-        el('p', { class: 'note', text: '이 화면을 닫으면 다시 볼 수 없어요. 지금 저장해 주세요. 단추가 안 되면 화면을 캡처해 주세요.' })]),
+    var top = el('div', { class: 'card noprint' }, [el('h1', { text: '서명이 제출됐어요' }), print,
+      el('p', { class: 'note', text: '이 화면을 닫으면 다시 볼 수 없어요. 지금 저장해 주세요. 단추가 안 되면 화면을 캡처해 주세요.' }),
+      el('p', { class: 'note', text: '서명 시각: ' + when(time) })]);
+    if (양식인가(d['본문'])) { show(top, docView(d, data.values, data.png).el); return; }
+    var dl = el('dl', {});
+    data.filled.forEach(function (f) { dl.appendChild(el('dt', { text: f.label })); dl.appendChild(el('dd', { text: f.value || '-' })); });
+    show(top,
       card(el('h1', { text: d['제목'] || '문서' }), el('div', { class: 'body', text: d['본문'] || '' })),
-      card(el('h2', { text: '적은 내용' }), filled.length ? dl : el('p', { text: '-' })),
-      card(el('h2', { text: '서명' }), el('img', { class: 'sig', src: png, alt: '내 서명' }), el('p', { class: 'note', text: '서명 시각: ' + when(time) }))
+      card(el('h2', { text: '적은 내용' }), data.filled.length ? dl : el('p', { text: '-' })),
+      card(el('h2', { text: '서명' }), el('img', { class: 'sig', src: data.png, alt: '내 서명' }), el('p', { class: 'note', text: '서명 시각: ' + when(time) }))
     );
   }
 
