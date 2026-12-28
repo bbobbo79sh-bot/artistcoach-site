@@ -116,6 +116,39 @@
     return out;
   }
 
+  /* 도장·서명 그림 파일을 서명 그림으로 바꾼다: 흰 바탕은 투명하게, 장부 한 칸(45,000자)에 들어가게 줄인다.
+     돌려주는 것: Promise<'data:image/png;base64,…'>  (너무 크거나 못 읽으면 거절) */
+  function 그림서명(file) {
+    return new Promise(function (ok, no) {
+      if (!file || !/^image\/(png|jpeg|gif|webp|bmp)$/.test(file.type)) { no(new Error('type')); return; }
+      var im = new Image(), u = URL.createObjectURL(file);
+      im.onerror = function () { URL.revokeObjectURL(u); no(new Error('read')); };
+      im.onload = function () {
+        URL.revokeObjectURL(u);
+        var sizes = [420, 340, 280, 220, 170, 130];
+        for (var n = 0; n < sizes.length; n++) {
+          var W = sizes[n], H = Math.round(W * 154 / 420), c = document.createElement('canvas');
+          c.width = W; c.height = H;
+          var x = c.getContext('2d'), k = Math.min(W / im.naturalWidth, H / im.naturalHeight);
+          var w = im.naturalWidth * k, h = im.naturalHeight * k;
+          x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+          var d = x.getImageData(0, 0, W, H), a = d.data;
+          for (var i = 0; i < a.length; i += 4) {
+            var lo = Math.min(a[i], a[i + 1], a[i + 2]);
+            if (lo > 225) a[i + 3] = 0;                               // 흰 바탕 → 투명
+            else if (lo > 185) a[i + 3] = Math.round(a[i + 3] * (225 - lo) / 40); // 가장자리는 부드럽게
+          }
+          x.putImageData(d, 0, 0);
+          var url = c.toDataURL('image/png');
+          if (url.length <= 45000) { ok(url); return; }
+        }
+        no(new Error('big'));
+      };
+      im.src = u;
+    });
+  }
+
+  g.원본그림서명 = 그림서명;
   g.원본표시 = 표시; g.원본CSS = CSS; g.원본인가 = 인가; g.원본읽기 = 읽기; g.원본쓰기 = 쓰기;
   g.원본칸목록 = 칸목록; g.원본그리기 = 그리기; g.원본도장 = 도장;
 })(typeof window !== 'undefined' ? window : this);

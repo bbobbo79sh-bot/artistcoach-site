@@ -17,7 +17,7 @@ module.exports = ({ 뿌리, 길, 쓰기, 막기 }) => {
   if (!시험 && 설정.웹앱 && !주소) console.log('  ⚠ 자료/서명.json 의 웹앱 주소 모양이 달라 서명 페이지를 "준비 중"으로 만듭니다.');
 
   const 연결 = 시험 ? new URL(시험).origin : 'https://script.google.com https://script.googleusercontent.com';
-  const 정책 = `default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src ${주소 ? 연결 : "'none'"}; base-uri 'none'; form-action 'none'`;
+  const 정책 = `default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src ${주소 ? 연결 : "'none'"}; base-uri 'none'; form-action 'none'`;
 
   const 모양 = `
 :root{--bg:#EEF1F8;--ink:#0B1B3B;--sub:#56617A;--line:#C9D0E0;--brand:#1F4DFF}
@@ -40,6 +40,10 @@ button{white-space:nowrap;font:inherit;font-weight:700;border-radius:12px;border
 button.main{display:block;width:100%;background:var(--brand);border-color:var(--brand);color:#fff;padding:15px;font-size:17px}
 button:disabled{opacity:.55;cursor:default}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;color:var(--sub);font-size:14px}
+label.stamp{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+label.stamp span{display:block;margin-bottom:8px}
+label.stamp input{max-width:100%;font:inherit}
+.stamp+.warn{margin:6px 0 0;min-height:0}
 .warn{color:#B4231F;font-weight:700;margin:0 0 10px;min-height:1.2em}
 .note{color:var(--sub);font-size:14px;margin:10px 0 0}
 dl{margin:0;display:grid;grid-template-columns:minmax(90px,30%) 1fr;gap:8px 12px}

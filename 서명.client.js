@@ -126,7 +126,7 @@
       now = step();
       b.textContent = now.text;
       var on = document.activeElement;         // 휴대폰에서 글을 적는 동안에는 자판을 가리지 않게 숨긴다
-      var typing = window.matchMedia('(pointer: coarse)').matches && on && /^(INPUT|TEXTAREA)$/.test(on.tagName) && on.type !== 'checkbox';
+      var typing = window.matchMedia('(pointer: coarse)').matches && on && /^(INPUT|TEXTAREA)$/.test(on.tagName) && on.type !== 'checkbox' && on.type !== 'file';
       var r = now.node.getBoundingClientRect();
       var c = canvas && canvas.getBoundingClientRect();   // 서명 칸 아래쪽이 단추 자리에 걸치면 가리지 않게
       var covering = c && c.top < window.innerHeight && c.bottom > window.innerHeight - 90;
@@ -141,15 +141,19 @@
 
   // ───── 서명 칸: 안쪽 크기를 고정해 두면 화면 크기가 바뀌어도 그린 것이 남는다 ─────
   // clearBack: 올린 계약서 위에 얹을 때는 바탕을 비워 둔다(흰 네모가 밑의 글자를 가리지 않게)
+  // 도장·서명 그림 파일을 넣으면 그 그림이 서명이 된다. 칸에 다시 그리거나 지우면 빠진다.
   function pad(clearBack, changed) {
     var c = el('canvas', { width: '900', height: '300', 'aria-label': '서명하는 칸' });
     var g = c.getContext('2d');
     var drawing = null, ink = 0;
+    var stamp = '';   // 파일로 넣은 도장·서명 그림 (data:image/png…)
+    var turn = 0;     // 그림을 바꾸는 동안 다시 그리거나 지우면, 늦게 온 그림은 버린다
     function clear() {
       g.clearRect(0, 0, c.width, c.height);
       if (!clearBack) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
       g.strokeStyle = '#111'; g.fillStyle = '#111'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
       ink = 0;
+      stamp = '';
     }
     function at(e) {
       var r = c.getBoundingClientRect();
@@ -158,6 +162,8 @@
     c.addEventListener('pointerdown', function (e) {
       if (drawing) return;
       e.preventDefault();
+      turn++;
+      if (stamp) clear();
       try { c.setPointerCapture(e.pointerId); } catch (x) { /* 없으면 그냥 그린다 */ }
       drawing = { pid: e.pointerId, p: at(e) };
       g.beginPath(); g.arc(drawing.p.x, drawing.p.y, 3, 0, Math.PI * 2); g.fill();
@@ -177,10 +183,32 @@
     clear();
     return {
       canvas: c,
-      clear: function () { clear(); if (changed) changed(); },
-      signed: function () { return ink > 120; },   // 점 하나·짧은 선은 서명으로 보지 않는다
+      clear: function () { turn++; clear(); if (changed) changed(); },
+      signed: function () { return !!stamp || ink > 120; },   // 점 하나·짧은 선은 서명으로 보지 않는다
+      // 파일 → 흰 바탕을 뺀 서명 그림(변환은 앱과 같은 공용 코드). 못 읽으면 거절
+      useStamp: function (file) {
+        var mine = ++turn;
+        return 원본그림서명(file).then(function (url) {
+          return new Promise(function (ok, no) {
+            var im = new Image();
+            im.onerror = function () { no(new Error('read')); };
+            im.onload = function () {
+              if (mine !== turn) return ok();
+              clear();
+              var k = Math.min(c.width / im.naturalWidth, c.height / im.naturalHeight);
+              var w = im.naturalWidth * k, h = im.naturalHeight * k;
+              g.drawImage(im, (c.width - w) / 2, (c.height - h) / 2, w, h);
+              stamp = url; dirty = true;
+              if (changed) changed();
+              ok();
+            };
+            im.src = url;
+          });
+        });
+      },
       // 시트 한 칸에 들어가도록 45,000자 이하로 줄인다
       png: function () {
+        if (stamp) return stamp;
         var widths = [600, 480, 360, 270];
         for (var i = 0; i < widths.length; i++) {
           var s = document.createElement('canvas');
@@ -275,6 +303,19 @@
 
     var clearBtn = el('button', { type: 'button', text: '서명 지우기' });
     clearBtn.onclick = sign.clear;
+    var stampWarn = el('p', { class: 'warn', role: 'alert' });
+    var stampFile = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/gif,image/webp' });
+    stampFile.onchange = function () {
+      var file = stampFile.files && stampFile.files[0];
+      if (!file) return;
+      stampWarn.textContent = '';
+      sign.useStamp(file).catch(function (e) {
+        stampWarn.textContent = e && e.message === 'big'
+          ? '그림이 너무 복잡해요. 도장 부분만 잘라서 다시 넣어 주세요.'
+          : '이 파일은 읽지 못했어요. PNG나 JPG 그림으로 넣어 주세요.';
+      });
+      stampFile.value = '';     // 지운 뒤 같은 파일을 다시 고를 수 있게
+    };
     var agree = el('input', { type: 'checkbox' });
     var warn = el('p', { class: 'warn', role: 'alert' });
     var sendText = a4 ? '제출하기' : '서명하고 제출';
@@ -294,7 +335,7 @@
         values[r.k] = v;
         filled.push({ label: r.label, value: r.type === 'check' ? (v ? '확인함' : '확인 안 함') : v });
       }
-      if (!sign.signed()) { box.textContent = '서명 칸에 손가락이나 마우스로 서명해 주세요.'; goTo(signCard); return null; }
+      if (!sign.signed()) { box.textContent = '서명 칸에 손가락이나 마우스로 서명하거나, 도장 그림을 넣어 주세요.'; goTo(signCard); return null; }
       var png = sign.png();
       if (!png) { box.textContent = '서명을 지우고 조금 더 간단하게 해 주세요.'; goTo(signCard); return null; }
       if (JSON.stringify(values).length > 20000) { box.textContent = '적은 내용이 너무 길어요. 줄여 주세요.'; return null; }
@@ -338,7 +379,9 @@
 
     var fields = rows.length ? card.apply(null, [el('h2', { text: a4 ? '먼저 여기를 채워 주세요' : '채워 주세요 (* 는 꼭 적는 칸)' })].concat(rows.map(function (r) { return r.node; }))) : null;
     var signCard = card(el('h2', { text: '서명' }), sign.canvas,
-      el('div', { class: 'row' }, [el('span', { text: '칸 안에 손가락이나 마우스로 서명해 주세요.' }), clearBtn]));
+      el('div', { class: 'row' }, [el('span', { text: '칸 안에 손가락이나 마우스로 서명해 주세요.' }), clearBtn]),
+      el('label', { class: 'stamp' }, [el('span', { text: '도장으로 하실 분은 도장·서명 그림 파일을 넣어 주세요 (흰 바탕에 찍은 사진도 돼요)' }), stampFile]),
+      stampWarn);
     var submitCard = card(el('label', { class: 'c' }, [agree, el('span', { text: '위 문서를 확인했고, 적은 내용과 서명, 서명 시각, 기기 정보가 이 문서를 보낸 곳에 저장되는 것에 동의합니다.' })]),
       warn, send,
       el('p', { class: 'note', text: '제출하면 고칠 수 없고 링크로 다시 볼 수 없어요. 제출 다음 화면에서 바로 저장해 두세요.' + (kakao ? ' 지금처럼 앱 안에서 열면 저장이 안 될 수 있어, 크롬이나 사파리에서 여는 것이 좋아요.' : '') }));
