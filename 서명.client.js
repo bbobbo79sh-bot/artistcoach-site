@@ -80,7 +80,7 @@
   // ───── 올린 계약서: 쪽 그림을 모두 받은 뒤에 화면을 만든다 (한 번에 세 쪽씩, 실패하면 한 번 더) ─────
   function loadPages(d) {
     var o = 원본읽기(d['본문']);
-    if (!o || !o.pages.length || o.pages.length > 40) { message('문서를 열 수 없어요', '문서를 읽지 못했어요. 링크를 보낸 분께 알려 주세요.'); return; }
+    if (!o || !o.pages.length || o.pages.length > 120) { message('문서를 열 수 없어요', '문서를 읽지 못했어요. 링크를 보낸 분께 알려 주세요.'); return; }
     var images = [], nextPage = 0, got = 0, stopped = false;
     var status = el('p', {});
     show(card(status));
@@ -117,7 +117,7 @@
     setTimeout(function () { node.classList.remove('flash'); }, 1600);
   }
   // 화면 아래에 떠 있는 단추. step() → { text, node(갈 곳), input, act } . 갈 곳이 이미 보이면 숨는다.
-  function jumpBar(step) {
+  function jumpBar(step, canvas) {
     var b = el('button', { type: 'button', class: 'main' });
     var bar = el('div', { class: 'jump noprint' }, [b]);
     var now = null;
@@ -128,7 +128,9 @@
       var on = document.activeElement;         // 휴대폰에서 글을 적는 동안에는 자판을 가리지 않게 숨긴다
       var typing = window.matchMedia('(pointer: coarse)').matches && on && /^(INPUT|TEXTAREA)$/.test(on.tagName) && on.type !== 'checkbox';
       var r = now.node.getBoundingClientRect();
-      bar.hidden = !!typing || (r.top < window.innerHeight - 110 && r.bottom > 60);
+      var c = canvas && canvas.getBoundingClientRect();   // 서명 칸 아래쪽이 단추 자리에 걸치면 가리지 않게
+      var covering = c && c.top < window.innerHeight && c.bottom > window.innerHeight - 90;
+      bar.hidden = !!typing || !!covering || (r.top < window.innerHeight - 110 && r.bottom > 60);
     }
     return { node: bar, update: update };
   }
@@ -229,7 +231,7 @@
 
   function form(d) {
     var orig = !!d.orig;
-    var a4 = orig || 양식인가(d['본문']);       // A4 문서 흐름: 읽기 → 칸·서명 → 확인 → 제출
+    var a4 = orig || 양식인가(d['본문']);       // A4 문서 흐름: ① 작성란 → ② 채워지는 문서 → ③ 동의·제출
     var blank = a4 ? docView(d, null, '') : null;
     if (a4) {
       app.parentNode.classList.add('wide');
@@ -247,51 +249,73 @@
     if (orig) rows.forEach(function (r) {       // 날짜 칸은 앱처럼 오늘로 채워 둔다
       if (r.k === 'date' && r.type === 'date') r.input.value = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
     });
-    var sign = pad(orig, function () { paint(); refreshBar(); });
-    // 올린 계약서: 적거나 서명할 때마다 문서 위에 바로 보여 준다
-    function paint() {
-      if (!orig) return;
+    var sign = pad(orig, function () { changed(); });
+    function typed() {
       var v = Object.create(null);
       rows.forEach(function (r) { v[r.k] = r.type === 'check' ? r.input.checked : r.input.value.trim(); });
-      blank['다시'](v, sign.signed() ? sign.png() : '');
+      return v;
     }
+
+    // 문서: 적거나 서명할 때마다 바로 보여 준다
+    var docBox = el('div', { class: 'tap' });
+    function markSlots(box) {     // 글 양식: 빈칸은 본문에 나온 [[k]] 순서대로 그려진다
+      var keys = (String(d['본문']).match(/\[\[[^\]\n]{1,30}\]\]/g) || []).map(function (m) { return m.slice(2, -2).trim(); }).filter(function (k) { return k !== '서명'; });
+      var slots = box.querySelectorAll('.yg-slot');
+      if (slots.length === keys.length) Array.prototype.forEach.call(slots, function (slot, i) { slot.setAttribute('data-k', keys[i]); });
+    }
+    function paint() {
+      if (!a4) return;
+      var png = sign.signed() ? sign.png() : '';
+      if (orig) { blank['다시'](typed(), png); return; }
+      var now = docView(d, typed(), png).el;
+      markSlots(now);
+      docBox.textContent = '';
+      docBox.appendChild(now);
+    }
+
     var clearBtn = el('button', { type: 'button', text: '서명 지우기' });
     clearBtn.onclick = sign.clear;
     var agree = el('input', { type: 'checkbox' });
     var warn = el('p', { class: 'warn', role: 'alert' });
-    var sendText = a4 ? '이대로 제출' : '서명하고 제출';
+    var sendText = a4 ? '제출하기' : '서명하고 제출';
     var send = el('button', { type: 'button', class: 'main', text: sendText });
-    var back = a4 ? el('button', { type: 'button', class: 'sub', text: '고치기' }) : null;
     var kakao = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp/i.test(navigator.userAgent);
     var unsure = false;          // 앞선 제출이 저장됐는지 알 수 없는 상태
-    var ready = null;            // 검사를 통과한 값·서명
+    var armed = false;           // A4 문서는 두 번 눌러야 제출된다 (제출하면 고칠 수 없다)
+    function disarm() { if (armed) { armed = false; send.textContent = sendText; warn.textContent = ''; } }
 
-    // 적은 값과 서명을 모은다. 빠진 것이 있으면 box 에 알리고 null
+    // 적은 값과 서명을 모은다. 빠진 것이 있으면 box 에 알리고 그 자리로 간 뒤 null
     function collect(box) {
       var values = Object.create(null), filled = [];
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
         var v = r.type === 'check' ? r.input.checked : r.input.value.trim();
-        if (r.required && !v) { box.textContent = '‘' + r.label + '’ 칸을 ' + (r.type === 'check' ? '확인해' : '채워') + ' 주세요.'; r.input.focus(); return null; }
+        if (r.required && !v) { box.textContent = '‘' + r.label + '’ 칸을 ' + (r.type === 'check' ? '확인해' : '채워') + ' 주세요.'; goTo(r.node, r.input); return null; }
         values[r.k] = v;
         filled.push({ label: r.label, value: r.type === 'check' ? (v ? '확인함' : '확인 안 함') : v });
       }
-      if (!sign.signed()) { box.textContent = '서명 칸에 손가락이나 마우스로 서명해 주세요.'; return null; }
+      if (!sign.signed()) { box.textContent = '서명 칸에 손가락이나 마우스로 서명해 주세요.'; goTo(signCard); return null; }
       var png = sign.png();
-      if (!png) { box.textContent = '서명을 지우고 조금 더 간단하게 해 주세요.'; return null; }
+      if (!png) { box.textContent = '서명을 지우고 조금 더 간단하게 해 주세요.'; goTo(signCard); return null; }
       if (JSON.stringify(values).length > 20000) { box.textContent = '적은 내용이 너무 길어요. 줄여 주세요.'; return null; }
       box.textContent = '';
       return { values: values, filled: filled, png: png };
     }
 
     send.onclick = function () {
-      var data = a4 ? ready : collect(warn);
-      if (!data) return;
+      var data = collect(warn);
+      if (!data) { armed = false; send.textContent = sendText; return; }
       if (!agree.checked) { warn.textContent = '동의에 체크해 주세요.'; agree.focus(); return; }
       warn.textContent = '';
+      if (a4 && !armed) {
+        armed = true;
+        send.textContent = '한 번 더 누르면 제출돼요';
+        warn.textContent = '제출하면 고칠 수 없어요. 문서에 들어간 내용을 확인한 뒤 한 번 더 눌러 주세요.';
+        return;
+      }
+      armed = false;
       send.disabled = true; send.textContent = '제출하는 중이에요…';
-      if (back) back.disabled = true;
-      var fail = function (text) { send.disabled = false; send.textContent = sendText; if (back) back.disabled = false; warn.textContent = text; };
+      var fail = function (text) { send.disabled = false; send.textContent = sendText; warn.textContent = text; };
       var finish = function (time) { dirty = false; receipt(d, data, time); };
       var body = JSON.stringify({ a: 'sign', id: id, t: key, '값': data.values, '서명': data.png, '기기': navigator.userAgent.slice(0, 300) });
       // 답을 못 받았어도 저장은 됐을 수 있어, 상태를 한 번 더 확인한다
@@ -312,51 +336,42 @@
       });
     };
 
-    var fields = rows.length ? card.apply(null, [el('h2', { text: '채워 주세요 (* 는 꼭 적는 칸)' })].concat(rows.map(function (r) { return r.node; }))) : null;
+    var fields = rows.length ? card.apply(null, [el('h2', { text: a4 ? '먼저 여기를 채워 주세요' : '채워 주세요 (* 는 꼭 적는 칸)' })].concat(rows.map(function (r) { return r.node; }))) : null;
     var signCard = card(el('h2', { text: '서명' }), sign.canvas,
       el('div', { class: 'row' }, [el('span', { text: '칸 안에 손가락이나 마우스로 서명해 주세요.' }), clearBtn]));
     var submitCard = card(el('label', { class: 'c' }, [agree, el('span', { text: '위 문서를 확인했고, 적은 내용과 서명, 서명 시각, 기기 정보가 이 문서를 보낸 곳에 저장되는 것에 동의합니다.' })]),
-      warn, send, back,
+      warn, send,
       el('p', { class: 'note', text: '제출하면 고칠 수 없고 링크로 다시 볼 수 없어요. 제출 다음 화면에서 바로 저장해 두세요.' + (kakao ? ' 지금처럼 앱 안에서 열면 저장이 안 될 수 있어, 크롬이나 사파리에서 여는 것이 좋아요.' : '') }));
 
-    app.oninput = function () { dirty = true; paint(); refreshBar(); };
+    function changed() { disarm(); paint(); refreshBar(); }
+    app.oninput = function (e) { dirty = true; if (e.target !== agree) changed(); };
 
     if (!a4) {
       show(card(el('h1', { text: d['제목'] || '문서' }), el('div', { class: 'body', text: d['본문'] || '' })), fields, signCard, submitCard);
       return;
     }
 
-    // A4 문서: 읽기 → 칸·서명 → 채워진 문서 확인 → 제출
-    var stepWarn = el('p', { class: 'warn', role: 'alert' });
-    var next = el('button', { type: 'button', class: 'main', text: '채운 문서 확인하기' });
     var pages = blank.el.children.length;
-    // 지금 해야 할 일: 빈 칸 → 서명 → 확인
+    var names = orig && Array.isArray(d.orig.docs) ? d.orig.docs.map(String).filter(Boolean) : [];
+    var docHead = el('p', { class: 'note dochead', text: '▼ 아래는 채워지는 문서예요. 읽어 보시고 맨 아래에서 제출해 주세요.' + (orig ? ' 글씨가 작으면 두 손가락으로 벌려 크게 보세요.' : '') });
+
+    // 지금 해야 할 일: 빈 칸 → 서명 → 문서 확인 → 제출
+    function arrow(node) { return node.getBoundingClientRect().top < 0 ? ' ↑' : ' ↓'; }
     function step() {
       var empty = rows.filter(function (r) { return r.required && !(r.type === 'check' ? r.input.checked : r.input.value.trim()); });
-      if (empty.length) return { text: '작성하러 가기 ↓ (남은 칸 ' + empty.length + '개)', node: empty[0].node, input: empty[0].input };
-      if (!sign.signed()) return { text: '서명하러 가기 ↓', node: signCard };
-      return { text: '다 채웠어요 · 확인하고 제출하기', node: next, act: function () { next.onclick(); } };
+      if (empty.length) return { text: '작성하러 가기' + arrow(empty[0].node) + ' (남은 칸 ' + empty.length + '개)', node: empty[0].node, input: empty[0].input };
+      if (!sign.signed()) return { text: '서명하러 가기' + arrow(signCard), node: signCard };
+      if (docHead.getBoundingClientRect().top > window.innerHeight - 110)
+        return { text: '다 채웠어요 · 문서 확인하러 가기 ↓', node: docHead, act: function () { docHead.scrollIntoView({ block: 'start', behavior: 'smooth' }); } };
+      return { text: '동의하고 제출하러 가기 ↓', node: send, act: function () { goTo(submitCard); } };
     }
-    var bar = jumpBar(step);
-    var start = el('button', { type: 'button', class: 'main start', text: '작성하러 가기 ↓' });
-    start.onclick = function () { var s = step(); goTo(s.node, s.input); };
-    var intro = card(el('h1', { text: d['제목'] || '문서' }),
-      el('p', { class: 'note', text: (orig
-        ? '문서 ' + pages + '쪽이에요. 문서의 노란 칸을 누르거나 ‘작성하러 가기’를 눌러 채워 주세요. 글씨가 작으면 두 손가락으로 벌려 크게 보세요.'
-        : '문서 ' + pages + '건이에요. 읽은 뒤 문서의 노란 칸을 누르거나 ‘작성하러 가기’를 눌러 채워 주세요. 서명은 한 번만 하면 됩니다.') }),
-      start);
+    var bar = jumpBar(step, sign.canvas);
 
     // 문서 위의 빈칸을 누르면 적는 곳으로 간다
     function jumpToKey(k) {
       for (var i = 0; i < rows.length; i++) if (rows[i].k === String(k)) return goTo(rows[i].node, rows[i].input);
     }
-    blank.el.classList.add('tap');
-    if (!orig) {     // 글 양식: 빈칸은 본문에 나온 [[k]] 순서대로 그려진다
-      var keys = (String(d['본문']).match(/\[\[[^\]\n]{1,30}\]\]/g) || []).map(function (m) { return m.slice(2, -2).trim(); }).filter(function (k) { return k !== '서명'; });
-      var slots = blank.el.querySelectorAll('.yg-slot');
-      if (slots.length === keys.length) Array.prototype.forEach.call(slots, function (slot, i) { slot.setAttribute('data-k', keys[i]); });
-    }
-    blank.el.addEventListener('click', function (e) {
+    docBox.addEventListener('click', function (e) {
       if (!orig) {
         var slot = e.target.closest('.yg-slot[data-k]');
         if (slot) jumpToKey(slot.getAttribute('data-k'));
@@ -371,24 +386,14 @@
       if (box.t === 'sig') goTo(signCard);
       else if (box.t === 'in') jumpToKey(box.k);
     });
+    if (!orig) markSlots(blank.el);
+    docBox.appendChild(blank.el);
 
-    function write() {
-      show(intro, blank.el, fields, signCard, card(stepWarn, next), bar.node);
-      watching = bar.update;
-      bar.update();
-    }
-    next.onclick = function () {
-      ready = collect(stepWarn);
-      if (!ready) return;
-      agree.checked = false; warn.textContent = '';
-      var down = jumpBar(function () { return { text: '동의하고 제출하러 가기 ↓', node: send, act: function () { goTo(submitCard); } }; });
-      show(card(el('h1', { text: '채워진 문서를 확인해 주세요' }), el('p', { class: 'note', text: '아직 제출 전이에요. 틀린 곳이 있으면 맨 아래 ‘고치기’를 눌러 주세요.' })),
-        docView(d, ready.values, ready.png).el, submitCard, down.node);
-      watching = down.update;
-      down.update();
-    };
-    back.onclick = function () { write(); (fields || signCard).scrollIntoView(); refreshBar(); };
-    write();
+    var intro = card(el('h1', { text: d['제목'] || '문서' }),
+      names.length > 1 ? el('p', { text: '서류 ' + names.length + '개: ' + names.join(', ') }) : null,
+      el('p', { class: 'note', text: '아래 칸을 채우고 서명하면 그 밑의 문서(' + pages + (orig ? '쪽' : '건') + ')에 바로 들어갑니다. 서명은 한 번만 하면 돼요.' }));
+    show(intro, fields, signCard, docHead, docBox, submitCard, bar.node);
+    watching = bar.update;
     paint();
     refreshBar();
   }
