@@ -133,10 +133,19 @@
           var w = im.naturalWidth * k, h = im.naturalHeight * k;
           x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
           var d = x.getImageData(0, 0, W, H), a = d.data;
+          // 종이 밝기를 그림 가장자리에서 잰다 (누런 종이·그늘진 사진도 바탕이 지워지게)
+          var x0 = Math.max(0, Math.floor((W - w) / 2)), x1 = Math.min(W - 1, Math.ceil((W + w) / 2) - 1);
+          var y0 = Math.max(0, Math.floor((H - h) / 2)), y1 = Math.min(H - 1, Math.ceil((H + h) / 2) - 1), edge = [];
+          var 재기 = function (px, py) { var q = (py * W + px) * 4; if (a[q + 3] > 200) edge.push(Math.min(a[q], a[q + 1], a[q + 2])); };
+          for (var ex = x0; ex <= x1; ex++) { 재기(ex, y0); 재기(ex, y1); }
+          for (var ey = y0; ey <= y1; ey++) { 재기(x0, ey); 재기(x1, ey); }
+          edge.sort(function (p1, p2) { return p1 - p2; });
+          var paper = edge.length ? edge[Math.floor(edge.length * 0.25)] : 255;
+          var hi = paper > 140 ? Math.min(225, paper - 20) : 225;
           for (var i = 0; i < a.length; i += 4) {
             var lo = Math.min(a[i], a[i + 1], a[i + 2]);
-            if (lo > 225) a[i + 3] = 0;                               // 흰 바탕 → 투명
-            else if (lo > 185) a[i + 3] = Math.round(a[i + 3] * (225 - lo) / 40); // 가장자리는 부드럽게
+            if (lo > hi) a[i + 3] = 0;                                          // 종이 바탕 → 투명
+            else if (lo > hi - 40) a[i + 3] = Math.round(a[i + 3] * (hi - lo) / 40); // 가장자리는 부드럽게
           }
           x.putImageData(d, 0, 0);
           var url = c.toDataURL('image/png');
