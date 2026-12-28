@@ -52,6 +52,15 @@ dd{margin:0;white-space:pre-wrap}
 button.sub{display:block;width:100%;margin-top:10px}
 @media print{.wrap.wide{max-width:none}.wrap.wide .head,.wrap.wide .card{display:none!important}.yg-docs{margin:0}}
 .og-doc{margin-bottom:14px}
+@media screen{.wrap.wide{padding-bottom:110px}}
+.jump{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(238,241,248,.94);border-top:1px solid var(--line)}
+.jump button.main{max-width:794px;margin:0 auto;box-shadow:0 4px 14px rgba(31,77,255,.35)}
+button.main.start{margin-top:14px}
+.flash{outline:3px solid var(--brand);outline-offset:3px;border-radius:8px}
+.tap .og-e{cursor:pointer;overflow:visible}
+.tap .og-e::after{content:"";position:absolute;inset:-7px -4px}
+.tap .yg-slot[data-k],.tap .yg-signwait{cursor:pointer;background:#fff3a6}
+@media print{.jump{display:none!important}.tap .yg-slot[data-k],.tap .yg-signwait{background:none}}
 @media print{.og-doc{max-width:none;margin:0}.wrap .og-pg{margin:0 auto;width:min(100%,calc(99vh / var(--r,1.414)))}.wrap .og-pg:last-child{break-after:auto;page-break-after:auto}}`;
 
   const 속 = 주소
