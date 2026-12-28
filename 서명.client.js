@@ -1,6 +1,7 @@
 // /sign/ 화면 동작. 받은 제목·본문·칸 이름은 전부 textContent 로만 넣는다(HTML 로 해석하지 않는다).
 // 본문이 '@양식2' 로 시작하면 서명.render.js(콘텐츠 공장 봇의 양식 공용 코드, 앱과 같은 것)로 A4 문서를 그린다.
-// 만들 때 서명.render.js 와 이 파일을 이어 붙여 sign/sign.js 하나로 내보낸다.
+// '@원본1' 로 시작하면 직원이 올린 계약서 쪽 그림 위에 칸을 얹는다(서명.orig.js, 역시 앱과 같은 것).
+// 만들 때 서명.render.js · 서명.orig.js 와 이 파일을 이어 붙여 sign/sign.js 하나로 내보낸다.
 (function () {
   'use strict';
   var app = document.getElementById('app');
@@ -65,7 +66,7 @@
     }
     show(card(el('p', { text: '문서를 불러오는 중이에요…' })));
     getDoc().then(function (d) {
-      if (d && d['상태'] === '대기') form(d);
+      if (d && d['상태'] === '대기') { if (원본인가(d['본문'])) loadPages(d); else form(d); }
       else if (d && d['상태'] === '서명완료') done(d['제목'], d['서명시각']);
       else message('문서를 열 수 없어요', (d && d['오류']) || '링크를 다시 확인해 주세요.', true);
     }).catch(function () {
@@ -73,13 +74,47 @@
     });
   }
 
+  // ───── 올린 계약서: 쪽 그림을 모두 받은 뒤에 화면을 만든다 (한 번에 세 쪽씩, 실패하면 한 번 더) ─────
+  function loadPages(d) {
+    var o = 원본읽기(d['본문']);
+    if (!o || !o.pages.length || o.pages.length > 40) { message('문서를 열 수 없어요', '문서를 읽지 못했어요. 링크를 보낸 분께 알려 주세요.'); return; }
+    var images = [], nextPage = 0, got = 0, stopped = false;
+    var status = el('p', {});
+    show(card(status));
+    function tell() { status.textContent = '문서를 불러오는 중이에요… (' + got + '/' + o.pages.length + '쪽)'; }
+    function one(i, again) {
+      return call(API + '?a=img&id=' + encodeURIComponent(id) + '&t=' + encodeURIComponent(key) + '&p=' + i).then(function (r) {
+        var src = String((r && r['그림']) || '');
+        if (!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(src)) throw { say: r && r['오류'] };
+        images[i] = src; got++; tell();
+      }).catch(function (e) {
+        if (again) return one(i, false);
+        throw e;
+      });
+    }
+    function worker() {
+      if (stopped || nextPage >= o.pages.length) return Promise.resolve();
+      return one(nextPage++, true).then(worker);
+    }
+    tell();
+    Promise.all([worker(), worker(), worker()]).then(function () {
+      d.orig = o; d.images = images;
+      form(d);
+    }).catch(function (e) {
+      stopped = true;
+      message('문서를 불러오지 못했어요', (e && e.say) || '인터넷 연결을 확인하고 다시 불러와 주세요.', true);
+    });
+  }
+
   // ───── 서명 칸: 안쪽 크기를 고정해 두면 화면 크기가 바뀌어도 그린 것이 남는다 ─────
-  function pad() {
+  // clearBack: 올린 계약서 위에 얹을 때는 바탕을 비워 둔다(흰 네모가 밑의 글자를 가리지 않게)
+  function pad(clearBack, changed) {
     var c = el('canvas', { width: '900', height: '300', 'aria-label': '서명하는 칸' });
     var g = c.getContext('2d');
     var drawing = null, ink = 0;
     function clear() {
-      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.clearRect(0, 0, c.width, c.height);
+      if (!clearBack) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
       g.strokeStyle = '#111'; g.fillStyle = '#111'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
       ink = 0;
     }
@@ -104,12 +139,12 @@
       drawing.p = p;
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) {
-      c.addEventListener(n, function (e) { if (drawing && e.pointerId === drawing.pid) drawing = null; });
+      c.addEventListener(n, function (e) { if (drawing && e.pointerId === drawing.pid) { drawing = null; if (changed) changed(); } });
     });
     clear();
     return {
       canvas: c,
-      clear: clear,
+      clear: function () { clear(); if (changed) changed(); },
       signed: function () { return ink > 120; },   // 점 하나·짧은 선은 서명으로 보지 않는다
       // 시트 한 칸에 들어가도록 45,000자 이하로 줄인다
       png: function () {
@@ -118,7 +153,7 @@
           var s = document.createElement('canvas');
           s.width = widths[i]; s.height = widths[i] / 3;
           var h = s.getContext('2d');
-          h.fillStyle = '#fff'; h.fillRect(0, 0, s.width, s.height);
+          if (!clearBack) { h.fillStyle = '#fff'; h.fillRect(0, 0, s.width, s.height); }
           h.drawImage(c, 0, 0, s.width, s.height);
           var url = s.toDataURL('image/png');
           if (url.length <= 45000) return url;
@@ -143,6 +178,7 @@
   // 물어볼 칸: 장부의 '칸' 그대로. A4 문서에 [[k]] 가 있는데 목록에 없으면 빈 채로 서명되지 않게 함께 묻는다.
   function fieldList(d, drawn) {
     var list = (Array.isArray(d['칸']) ? d['칸'] : []).filter(function (f) { return f && f.k && f.k !== '서명'; });
+    if (d.orig) { var own = 원본칸목록(d.orig); return own.length ? own : list; }   // 올린 계약서는 문서에 놓인 칸이 기준
     (drawn ? drawn['칸'] : []).forEach(function (k) {
       if (list.some(function (f) { return String(f.k) === k; })) return;
       list.push({ k: k, label: 양식기본라벨[k] || k, type: k === 'birth' ? 'date' : k === 'tel' ? 'tel' : 'text', required: true });
@@ -150,24 +186,44 @@
     return list;
   }
   function docView(d, values, png) {
+    if (d.orig) {
+      var view = 원본그리기(d.orig, { '그림': d.images, '값': values, '서명': png, '빈칸표시': !values });
+      Array.prototype.forEach.call(view.el.children, function (page, i) { page.style.setProperty('--r', String(Number(d.orig.pages[i].r) || 1.414)); });
+      return view;
+    }
     var labels = Object.create(null);
     fieldList(d).forEach(function (f) { if (f.label) labels[f.k] = String(f.label); });
     return 양식그리기(d['본문'], { '값': values, '서명': png, '라벨': labels });
   }
 
   function form(d) {
-    var a4 = 양식인가(d['본문']);
+    var orig = !!d.orig;
+    var a4 = orig || 양식인가(d['본문']);       // A4 문서 흐름: 읽기 → 칸·서명 → 확인 → 제출
     var blank = a4 ? docView(d, null, '') : null;
     if (a4) {
       app.parentNode.classList.add('wide');
       if (d['제목']) document.title = d['제목'];          // PDF 로 저장할 때 파일 이름이 된다
     }
-    if (a4 && blank['남은값'].length) {
+    if (orig && !document.getElementById('og-page')) {   // 올린 계약서는 종이 여백 없이 한 쪽에 한 장
+      var ps = el('style', { id: 'og-page', text: '@page{size:A4;margin:0}' });
+      document.head.appendChild(ps);
+    }
+    if (a4 && !orig && blank['남은값'].length) {
       show(card(el('h1', { text: '아직 서명할 수 없어요' }), el('p', { text: '문서에 채워지지 않은 곳(노란 표시)이 있어요. 링크를 보낸 분께 알려 주세요.' })), blank.el);
       return;
     }
     var rows = fieldList(d, blank).map(fieldRow);
-    var sign = pad();
+    if (orig) rows.forEach(function (r) {       // 날짜 칸은 앱처럼 오늘로 채워 둔다
+      if (r.k === 'date' && r.type === 'date') r.input.value = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+    });
+    var sign = pad(orig, function () { paint(); });
+    // 올린 계약서: 적거나 서명할 때마다 문서 위에 바로 보여 준다
+    function paint() {
+      if (!orig) return;
+      var v = Object.create(null);
+      rows.forEach(function (r) { v[r.k] = r.type === 'check' ? r.input.checked : r.input.value.trim(); });
+      blank['다시'](v, sign.signed() ? sign.png() : '');
+    }
     var clearBtn = el('button', { type: 'button', text: '서명 지우기' });
     clearBtn.onclick = sign.clear;
     var agree = el('input', { type: 'checkbox' });
@@ -232,7 +288,7 @@
       warn, send, back,
       el('p', { class: 'note', text: '제출하면 고칠 수 없고 링크로 다시 볼 수 없어요. 제출 다음 화면에서 바로 저장해 두세요.' + (kakao ? ' 지금처럼 앱 안에서 열면 저장이 안 될 수 있어, 크롬이나 사파리에서 여는 것이 좋아요.' : '') }));
 
-    app.oninput = function () { dirty = true; };
+    app.oninput = function () { dirty = true; paint(); };
 
     if (!a4) {
       show(card(el('h1', { text: d['제목'] || '문서' }), el('div', { class: 'body', text: d['본문'] || '' })), fields, signCard, submitCard);
@@ -244,7 +300,9 @@
     var next = el('button', { type: 'button', class: 'main', text: '채운 문서 확인하기' });
     var pages = blank.el.children.length;
     var intro = card(el('h1', { text: d['제목'] || '문서' }),
-      el('p', { class: 'note', text: '문서 ' + pages + '건이에요. 읽은 뒤 아래에서 칸을 채우고 서명은 한 번만 하면 됩니다.' }));
+      el('p', { class: 'note', text: orig
+        ? '문서 ' + pages + '쪽이에요. 아래에서 칸을 채우고 서명하면 문서에 바로 들어가요. 글씨가 작으면 두 손가락으로 벌려 크게 보세요.'
+        : '문서 ' + pages + '건이에요. 읽은 뒤 아래에서 칸을 채우고 서명은 한 번만 하면 됩니다.' }));
     function write() { show(intro, blank.el, fields, signCard, card(stepWarn, next)); }
     next.onclick = function () {
       ready = collect(stepWarn);
@@ -255,6 +313,7 @@
     };
     back.onclick = function () { write(); (fields || signCard).scrollIntoView(); };
     write();
+    paint();
   }
 
   function receipt(d, data, time) {
@@ -264,7 +323,7 @@
     var top = el('div', { class: 'card noprint' }, [el('h1', { text: '서명이 제출됐어요' }), print,
       el('p', { class: 'note', text: '이 화면을 닫으면 다시 볼 수 없어요. 지금 저장해 주세요. 단추가 안 되면 화면을 캡처해 주세요.' }),
       el('p', { class: 'note', text: '서명 시각: ' + when(time) })]);
-    if (양식인가(d['본문'])) { show(top, docView(d, data.values, data.png).el); return; }
+    if (d.orig || 양식인가(d['본문'])) { show(top, docView(d, data.values, data.png).el); return; }
     var dl = el('dl', {});
     data.filled.forEach(function (f) { dl.appendChild(el('dt', { text: f.label })); dl.appendChild(el('dd', { text: f.value || '-' })); });
     show(top,

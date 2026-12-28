@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const 양식 = require('./서명.render.js');   // A4 양식 공용 코드 (원본: '서명 받기 연결/양식/render.js', 앱과 같은 것)
+const 원본 = require('./서명.orig.js');     // 올린 계약서 '원본 그대로' 공용 코드 (원본: '서명 받기 연결/양식/orig.js')
 
 module.exports = ({ 뿌리, 길, 쓰기, 막기 }) => {
   let 설정 = {};
@@ -49,7 +50,9 @@ dd{margin:0;white-space:pre-wrap}
 .wrap.wide{max-width:826px}
 .yg-docs{margin-bottom:14px}
 button.sub{display:block;width:100%;margin-top:10px}
-@media print{.wrap.wide{max-width:none}.wrap.wide .head,.wrap.wide .card{display:none!important}.yg-docs{margin:0}}`;
+@media print{.wrap.wide{max-width:none}.wrap.wide .head,.wrap.wide .card{display:none!important}.yg-docs{margin:0}}
+.og-doc{margin-bottom:14px}
+@media print{.og-doc{max-width:none;margin:0}.wrap .og-pg{margin:0 auto;width:min(100%,calc(99vh / var(--r,1.414)))}.wrap .og-pg:last-child{break-after:auto;page-break-after:auto}}`;
 
   const 속 = 주소
     ? '<div class="card"><p>문서를 불러오는 중이에요…</p></div><noscript><div class="card"><p>이 화면은 자바스크립트를 켜야 쓸 수 있어요.</p></div></noscript>'
@@ -65,7 +68,8 @@ button.sub{display:block;width:100%;margin-top:10px}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>문서 서명 · 아티스트 코치</title>
 <link rel="icon" href="${길('/favicon.ico')}">
-<style>${모양}
+<style>${원본.원본CSS}
+${모양}
 ${양식.양식CSS}</style>
 </head>
 <body>
@@ -76,6 +80,6 @@ ${양식.양식CSS}</style>
 ${주소 ? `<script src="${길('/sign/sign.js')}"></script>` : ''}
 </body>
 </html>`);
-  if (주소) 쓰기('sign/sign.js', ['서명.render.js', '서명.client.js'].map((f) => fs.readFileSync(path.join(뿌리, f), 'utf8')).join('\n'));
+  if (주소) 쓰기('sign/sign.js', ['서명.render.js', '서명.orig.js', '서명.client.js'].map((f) => fs.readFileSync(path.join(뿌리, f), 'utf8')).join('\n'));
   console.log(`  서명 받기  /sign/ ${주소 ? '켜짐' : '준비 중(자료/서명.json 의 웹앱 주소가 비어 있음)'}`);
 };
