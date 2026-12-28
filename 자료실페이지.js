@@ -72,7 +72,10 @@ module.exports = ({ 상품설정 = {}, 스토어켜짐 = false, 설정, 검수�
     if (!fs.existsSync(f)) return;
     const r = 변환(fs.readFileSync(f, 'utf8'));
     if (!r.제목 || r.본문.length < 400) return;   // 너무 짧은 글은 올리지 않는다
-    노트목록.push({ ...n, ...r });
+    // 꾸밈: 자료/가이드/조각/<꾸밈>/ 폴더의 조각을 쓴다. 글 안의 [[조각:이름]] 자리에 이름.html 이 들어가고, 앞.html 은 목차 위, 꾸밈.css·동작.js 는 그 글에만 붙는다.
+    const 조각 = (이름) => { const p = /^[A-Za-z0-9_-]+$/.test(n.꾸밈 || '') ? path.join(뿌리, '자료', '가이드', '조각', n.꾸밈, 이름) : ''; return p && fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; };
+    r.본문 = r.본문.replace(/<p>\[\[조각:([가-힣A-Za-z0-9_-]+)\]\]<\/p>/g, (m, 이름) => 조각(이름 + '.html'));
+    노트목록.push({ ...n, ...r, 앞: 조각('앞.html'), 모양: 조각('꾸밈.css'), 동작: 조각('동작.js') });
   });
 
   const 보이는 = 자료목록.filter((g) => g.승인 !== false && (글[g.id] || 도구[g.id]));
@@ -230,11 +233,11 @@ module.exports = ({ 상품설정 = {}, 스토어켜짐 = false, 설정, 검수�
     const 관련도구 = 도구항목.slice(0, 2);
     쓰기(`notes/${n.id}/index.html`, 틀({
       제목: `${n.제목} · 코치 노트 · 아티스트 코치`, 현재: '코치 노트', 경로: `/notes/${n.id}/`, 설명: (n.요약 || n.제목).slice(0, 150),
-      스크립트: 본문.includes('class="복사칸"') ? 복사스크립트 : '',
-      본문: `<article class="일반글 글본문 노트글">
+      스크립트: (본문.includes('class="복사칸"') ? 복사스크립트 : '') + (n.동작 ? `<script>${n.동작}</script>` : ''),
+      본문: `${n.모양 ? `<style>${n.모양}</style>` : ''}<article class="일반글 글본문 노트글">
   <div class="글머리"><span class="분류표">${막기(n.탭 || '쓰는 법')}</span><h1>${막기(n.제목)}</h1>
     <div class="글정보"><span>영감</span>${날짜글(n.날짜) ? `<span>${날짜글(n.날짜)}</span>` : ''}<span>${분(n.본문)}분 읽기</span></div></div>
-    ${n.요약 ? `<div class="한줄요약"><b>한 줄 요약</b>${막기(n.요약)}</div>` : ''}
+    ${n.요약 ? `<div class="한줄요약"><b>한 줄 요약</b>${막기(n.요약)}</div>` : ''}${n.앞}
   ${제목들.length >= 3 ? (제목들.length > 8 ? `<details class="노트목차"><summary>목차 보기 (${제목들.length})</summary>${제목들.map(([i, t]) => `<a href="#s${i}">${t}</a>`).join('')}</details>` : `<nav class="노트목차" aria-label="목차"><b class="목차이름">목차</b>${제목들.map(([i, t]) => `<a href="#s${i}">${t}</a>`).join('')}</nav>`) : ''}
   ${광고넣기(본문, 광고칸('글중간'))}
   ${광고칸('글끝')}
