@@ -10,7 +10,9 @@
   var 아이폰 = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var 나눔됨 = false;   // 공유 창으로 사진 파일을 넘길 수 있는가 (아이폰에서 '이미지 저장'이 나온다)
   try { 나눔됨 = 아이폰 && !!navigator.canShare && navigator.canShare({ files: [new File(['a'], 'a.jpg', { type: 'image/jpeg' })] }); } catch (e) { 나눔됨 = false; }
-  var 사진 = [], 제목 = '';
+  var 사진 = [], 제목 = '';   // 사진 = 폴더의 사진과 영상
+  var 그림들 = [];           // 그중 사진의 번호 (전체 받기는 사진만)
+  function 영상인가(p) { return p['종류'] === '영상'; }
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -39,6 +41,8 @@
   function 작은(p) { return (PIC || 'https://drive.google.com') + '/thumbnail?id=' + p.id + '&sz=w600'; }
   function 큰(p) { return (PIC || 'https://drive.google.com') + '/thumbnail?id=' + p.id + '&sz=w1600'; }
   function 원본(p) { return (PIC || 'https://drive.google.com') + '/uc?export=download&id=' + p.id; }
+  function 영상틀(p) { return (PIC || 'https://drive.google.com') + '/file/d/' + p.id + '/preview'; }
+  function 영상보기(p) { return (PIC || 'https://drive.google.com') + '/file/d/' + p.id + '/view'; }
   function 파일주소(p) { return (PIC || 'https://lh3.googleusercontent.com') + '/d/' + p.id + '=s0'; }   // 화면에서 직접 가져올 수 있는 원본
 
   function 파일이름(p, n, type) {
@@ -94,8 +98,7 @@
   function openView(n) {
     if (view) return;
     var count = el('b', {});
-    var img = el('img', { alt: '' });
-    var stage = el('div', { class: 'stage' }, [img]);
+    var stage = el('div', { class: 'stage' });
     var prev = button('‹ 이전', '', function () { go(-1); });
     var next = button('다음 ›', '', function () { go(1); });
     var save = button('사진 저장', 'btn', function () { 저장(); });
@@ -108,12 +111,21 @@
 
     function paint() {
       count.textContent = (at + 1) + ' / ' + 사진.length;
-      img.src = 큰(사진[at]);
+      var p = 사진[at];
+      stage.textContent = '';   // 앞 영상은 여기서 멈춘다
+      stage.appendChild(영상인가(p) ? el('iframe', { src: 영상틀(p), title: (at + 1) + '번 영상', allow: 'autoplay; fullscreen', allowfullscreen: '' }) : el('img', { src: 큰(p), alt: (at + 1) + '번 사진' }));
       prev.disabled = at === 0;
       next.disabled = at === 사진.length - 1;
       tip.textContent = 카톡 ? "사진을 길게 누르면 '이미지 저장'이 나와요" : '';
       ready = null;
       var mine = ++turn;
+      if (영상인가(p)) {   // 영상은 화면에서 미리 가져올 수 없어 원본 주소로 받는다
+        save.disabled = false; save.textContent = '영상 저장';
+        tip.textContent = '';
+        tip.appendChild(el('a', { href: 영상보기(p), target: '_blank', rel: 'noopener noreferrer', text: '영상이 안 나오면 여기를 누르세요' }));
+        return;
+      }
+      save.textContent = '사진 저장'; save.disabled = false;
       if (카톡) return;
       save.disabled = true; save.textContent = '사진 준비 중…';
       가져오기(at).then(function (f) { if (mine === turn) ready = f; }, function () { /* 못 가져오면 원본 주소로 받는다 */ })
@@ -125,6 +137,7 @@
       at = to; paint();
     }
     function 저장() {
+      if (영상인가(사진[at])) return 영상저장(사진[at]);
       if (카톡) return 카톡안내();
       if (!ready) { location.href = 원본(사진[at]); return; }
       if (나눔됨) {
@@ -134,6 +147,15 @@
       }
       내려받기(ready);
       tip.textContent = "저장했어요. 갤러리의 '다운로드'에 있어요";
+    }
+    function 영상저장(p) {
+      if (카톡) {
+        var s = sheet();
+        s.set(el('h1', { text: '영상은 인터넷 앱에서 저장돼요' }), el('p', { text: '아래를 누른 뒤, 영상을 다시 눌러 ‘영상 저장’을 해 주세요.' }), 바깥열기());
+        return;
+      }
+      tip.textContent = 아이폰 ? "‘파일’ 앱의 ‘다운로드’에 저장돼요. 구글 화면이 뜨면 ‘다운로드’를 눌러 주세요" : "갤러리의 ‘다운로드’에 저장돼요. 구글 화면이 뜨면 ‘다운로드’를 눌러 주세요";
+      location.href = 원본(p);
     }
     var sx = 0, sy = 0, one = false;
     stage.addEventListener('touchstart', function (e) { one = e.touches.length === 1; if (one) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
@@ -175,21 +197,21 @@
       return;
     }
     var s = sheet();
-    if (사진.length <= 묶음) return 준비(s, 0);
+    if (그림들.length <= 묶음) return 준비(s, 0);
     고르기(s);
   }
   function 고르기(s) {
     var list = [el('h1', { text: 묶음 + '장씩 나눠 받기' }), el('p', { class: 'sub', text: '위에서부터 차례로 눌러 주세요.' })];
-    for (var i = 0; i < 사진.length; i += 묶음) {
+    for (var i = 0; i < 그림들.length; i += 묶음) {
       (function (from) {
-        var to = Math.min(from + 묶음, 사진.length);
-        list.push(button((from + 1) + '번 ~ ' + to + '번 받기' + (받은[from] ? '  ✓ 받음' : ''), 'btn' + (받은[from] ? ' line' : ''), function () { 준비(s, from); }));
+        var to = Math.min(from + 묶음, 그림들.length);
+        list.push(button('사진 ' + (from + 1) + ' ~ ' + to + '번째 받기' + (받은[from] ? '  ✓ 받음' : ''), 'btn' + (받은[from] ? ' line' : ''), function () { 준비(s, from); }));
       })(i);
     }
     s.set.apply(s, list);
   }
   function 준비(s, from) {
-    var to = Math.min(from + 묶음, 사진.length), files = [], fail = 0, n = from;
+    var to = Math.min(from + 묶음, 그림들.length), files = [], fail = 0, n = from;
     var line = el('p', {});
     s.set(el('h1', { text: '사진을 준비하고 있어요' }), line);
     function 끝() {
@@ -203,7 +225,7 @@
         var go = button('사진 ' + files.length + '장 저장하기', 'btn', function () {
           navigator.share({ files: files }).then(function () {
             받은[from] = true;
-            if (사진.length > 묶음) 고르기(s); else s.close();
+            if (그림들.length > 묶음) 고르기(s); else s.close();
           }, function (e) {
             if (e && e.name !== 'AbortError') s.set(el('h1', { text: '한꺼번에 저장이 안 돼요' }), el('p', { text: "사진을 하나씩 눌러서 '사진 저장'을 해 주세요." }));
           });
@@ -219,7 +241,7 @@
         if (i >= files.length) {
           받은[from] = true;
           s.set(el('h1', { text: files.length + '장을 저장했어요' }), el('p', { text: "갤러리(사진)의 ‘다운로드’에서 볼 수 있어요." }), 못,
-            사진.length > 묶음 ? button('다음 사진 받기', 'btn', function () { 고르기(s); }) : null);
+            그림들.length > 묶음 ? button('다음 사진 받기', 'btn', function () { 고르기(s); }) : null);
           return;
         }
         내려받기(files[i]); i++;
@@ -231,7 +253,7 @@
       if (s.closed) return;
       if (n >= to) return 끝();
       line.textContent = (n - from + 1) + ' / ' + (to - from) + '장';
-      가져오기(n).then(function (f) { files.push(f); }, function () { fail++; }).then(function () {
+      가져오기(그림들[n]).then(function (f) { files.push(f); }, function () { fail++; }).then(function () {
         n++;
         if (!files.length && fail >= 3) return 끝();   // 계속 안 되면 그만
         다음();
@@ -242,6 +264,9 @@
   function album(d) {
     제목 = String(d['제목'] || '사진첩');
     사진 = (Array.isArray(d['사진']) ? d['사진'] : []).filter(function (p) { return p && /^[A-Za-z0-9_-]{10,100}$/.test(p.id); });
+    그림들 = [];
+    사진.forEach(function (p, i) { if (!영상인가(p)) 그림들.push(i); });
+    var 영상수 = 사진.length - 그림들.length;
     document.title = 제목 + ' · 사진첩';
     var head = card(el('h1', { text: 제목 }), d['안내'] ? el('p', { text: String(d['안내']) }) : null);
     if (!사진.length) {
@@ -249,18 +274,24 @@
       head.appendChild(button('다시 불러오기', 'btn line', load));
       return show(head);
     }
-    head.appendChild(el('p', { class: 'sub', text: '사진 ' + 사진.length + '장 · 사진을 누르면 크게 보여요' }));
-    if (d['더있음']) head.appendChild(el('p', { class: 'sub', text: '처음 ' + 사진.length + '장만 보여요.' }));
+    var 몇 = [];
+    if (그림들.length) 몇.push('사진 ' + 그림들.length + '장');
+    if (영상수) 몇.push('영상 ' + 영상수 + '개');
+    head.appendChild(el('p', { class: 'sub', text: 몇.join(' · ') + ' · 누르면 크게 보여요' }));
+    if (d['더있음']) head.appendChild(el('p', { class: 'sub', text: '처음 ' + 사진.length + '개만 보여요.' }));
     var kakao = null;
     if (카톡) kakao = el('div', { class: 'card kakao' }, [el('b', { text: "저장하려면 사진을 길게 누르고 ‘이미지 저장’" }), el('p', { class: 'sub', text: '단추로 저장하고 싶으면 아래를 눌러 주세요.' }), 바깥열기()]);
-    head.appendChild(button('전체 사진 받기', 'btn', 전체받기));
+    if (그림들.length) head.appendChild(button('전체 사진 받기', 'btn', 전체받기));
+    if (영상수) head.appendChild(el('p', { class: 'sub', text: '▶ 표시는 영상이에요. 영상은 하나씩 눌러서 저장해 주세요.' }));
     var grid = el('div', { class: 'grid' });
     var 못본 = 0, 알림 = null;
     사진.forEach(function (p, n) {
-      var img = el('img', { src: 작은(p), alt: (n + 1) + '번 사진', loading: 'lazy' });
+      var img = el('img', { src: 작은(p), alt: (n + 1) + (영상인가(p) ? '번 영상' : '번 사진'), loading: 'lazy' });
       var tile = button('', '', function () { openView(n); });
       tile.appendChild(img);
+      if (영상인가(p)) tile.appendChild(el('span', { class: 'play', 'aria-hidden': 'true', text: '▶' }));
       img.onerror = function () {
+        if (영상인가(p)) { img.remove(); return; }   // 영상은 그림이 늦게 생길 수 있다
         tile.textContent = '사진을 못 불러왔어요';
         if (++못본 >= 4 && !알림) { 알림 = card(el('p', { text: '사진이 안 보이면 링크를 보낸 분께 알려 주세요.' })); app.insertBefore(알림, grid); }
       };
@@ -274,7 +305,7 @@
     show(card(el('p', { text: '사진을 불러오는 중이에요…' })));
     var stop = new AbortController();
     var timer = setTimeout(function () { stop.abort(); }, 60000);
-    fetch(API + '?a=album&id=' + encodeURIComponent(id), { credentials: 'omit', redirect: 'follow', cache: 'no-store', signal: stop.signal }).then(function (r) {
+    fetch(API + '?a=album&id=' + encodeURIComponent(id) + '&_=' + Date.now(), { credentials: 'omit', redirect: 'follow', cache: 'no-store', signal: stop.signal }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
     }).then(function (d) {
