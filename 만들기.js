@@ -102,21 +102,7 @@ const 지난 = (() => {
     .filter((x) => { const k = 같은글(x); if (본글.has(k)) return false; 본글.add(k); return true; });
 })();
 const 상시수 = 공고.filter((x) => x.deadline === '상시').length;
-// 인스타 카드뉴스 중 인기 있는 것 (조사 봇이 자료/추천.json 과 자료/추천/ 이미지를 내보낸다. 없으면 배너를 그리지 않는다)
-// 홈페이지 쪽 추천 배너 제외 목록(자료/추천제외.json: 공고 번호 배열). 카드 이미지에 지난 날짜가 박혀 있거나 규칙에 맞지 않는 카드를 급히 뺄 때 쓴다. 조사 봇이 덮어쓰는 추천.json 과 따로 둔다.
-const 추천제외 = (() => { try { return JSON.parse(fs.readFileSync(path.join(뿌리, '자료', '추천제외.json'), 'utf8')); } catch (e) { return []; } })();
-const 추천경로 = process.env.SITE_REC || path.join(뿌리, '자료', '추천.json');
-const 추천폴더 = process.env.SITE_RECIMG || path.join(뿌리, '자료', '추천');
-const 추천 = (() => {
-  if (!fs.existsSync(추천경로)) return [];
-  try {
-    return JSON.parse(fs.readFileSync(추천경로, 'utf8'))
-      .map((r) => ({ ...r, 공고: 공고.find((x) => x.id === r.id) }))
-      .filter((r) => r.공고 && !추천제외.includes(r.id) && (r.공고.deadline === '상시' || 남은날(r.공고.deadline) >= 0) && r.image && /^[\w.\-가-힣 ]+$/.test(r.image) && fs.existsSync(path.join(추천폴더, r.image)))
-      .sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 8);
-  } catch (e) { console.log('추천.json 을 읽지 못해 배너를 건너뜁니다: ' + e.message); return []; }
-})();
-if (추천.length < 8) console.log('  ⚠ 추천 배너 카드가 ' + 추천.length + '장뿐입니다 (8장 이상 필요, 영감 규정 2026-11-09) — 조사 봇에 새 카드 요청');
+// 첫 화면의 인스타 카드뉴스 배너는 뺐다(2026-12-31 영감 지시). 조사 봇의 자료/추천.json 은 쓰지 않는다.
 const 곧마감 = 공고.filter((x) => x.deadline !== '상시' && 남은날(x.deadline) <= 7);
 
 const 사업자 = JSON.parse(fs.readFileSync(path.join(뿌리, '자료', '사업자정보.json'), 'utf8'));
@@ -612,63 +598,6 @@ const 미니딱지스크립트 = `<script>(function(){var 오늘=new Date();오�
 const 첫화면본문 = `
 ${새화면.홈스테이지}
 ${새화면.라운지구역}
-${추천.length ? `<section class="추천" aria-label="인기 카드뉴스" aria-roledescription="carousel">
-  <div class="제목줄"><h2>카드뉴스로 먼저 보기</h2></div>
-  <div class="줄" id="추천줄">${[0, 1, 2].map((k) => 추천.map((r) => `<a class="장" href="${길(`/notice/${r.공고.id}/`)}"${k !== 1 ? ' tabindex="-1"' : ''}${k !== 1 ? ' aria-hidden="true"' : ''}>
-    <img src="${길('/추천/' + encodeURI(r.image))}" alt="${k === 1 ? 막기(r.공고.title) + ' 카드뉴스' : ''}" width="1080" height="1350" loading="lazy">
-  </a>`).join('')).join('')}</div>
-</section>
-<script>
-(function(){
-  var 줄=document.getElementById('추천줄');if(!줄)return;
-  var n=${추천.length};if(n<2)return;
-  var 줄임=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var 한벌=0,위치=0,멈춤=false,마지막=0,쉬는타이머=null;
-  function 재기(){var a=줄.children[0],b=줄.children[n];if(a&&b)한벌=b.offsetLeft-a.offsetLeft}
-  function 맞추기(){
-    if(!한벌)return;
-    if(위치>=한벌*2){위치-=한벌}else if(위치<한벌*0.5){위치+=한벌}
-    줄.scrollLeft=위치;
-  }
-  재기();위치=한벌;줄.scrollLeft=위치;
-  addEventListener('resize',function(){var 비율=한벌?위치/한벌:1;재기();위치=한벌*비율;줄.scrollLeft=위치},{passive:true});
-  function 멈추기(){멈춤=true;clearTimeout(쉬는타이머)}
-  function 이어가기(늦게){clearTimeout(쉬는타이머);쉬는타이머=setTimeout(function(){위치=줄.scrollLeft;멈춤=false},늦게||0)}
-  줄.addEventListener('mouseenter',멈추기);
-  줄.addEventListener('mouseleave',function(){이어가기(300)});
-  줄.addEventListener('touchstart',멈추기,{passive:true});
-  줄.addEventListener('touchend',function(){이어가기(2500)},{passive:true});
-  줄.addEventListener('focusin',멈추기);
-  줄.addEventListener('focusout',function(){이어가기(300)});
-  줄.addEventListener('wheel',function(){멈추기();이어가기(2500)},{passive:true});
-  // 마우스로 누른 채 끌면 같이 넘어간다(컴퓨터). 끌고 난 뒤에는 카드가 눌려 열리지 않게 한다. 손가락 터치는 원래 방식 그대로.
-  var 끄는중=false,끈거리=0,앞X=0;
-  줄.addEventListener('pointerdown',function(e){
-    if(e.pointerType!=='mouse'||e.button!==0)return;
-    끄는중=true;끈거리=0;앞X=e.clientX;멈추기();줄.classList.add('끄는중');
-    addEventListener('pointermove',끌기,{passive:true});addEventListener('pointerup',놓기);addEventListener('pointercancel',놓기);
-  });
-  function 끌기(e){if(!끄는중)return;var d=e.clientX-앞X;앞X=e.clientX;끈거리+=Math.abs(d);줄.scrollLeft-=d}
-  function 놓기(){
-    if(!끄는중)return;끄는중=false;줄.classList.remove('끄는중');
-    removeEventListener('pointermove',끌기);removeEventListener('pointerup',놓기);removeEventListener('pointercancel',놓기);
-    if(!줄.matches(':hover'))이어가기(300);
-  }
-  줄.addEventListener('click',function(e){if(끈거리>5){e.preventDefault();e.stopPropagation();끈거리=0}},true);
-  줄.addEventListener('dragstart',function(e){e.preventDefault()});
-  줄.addEventListener('scroll',function(){
-    if(!멈춤)return;
-    위치=줄.scrollLeft;
-    if(위치>=한벌*2){위치-=한벌;줄.scrollLeft=위치}else if(위치<한벌*0.5){위치+=한벌;줄.scrollLeft=위치}
-  },{passive:true});
-  function 한프레임(t){
-    if(!마지막)마지막=t;var 간격=Math.min(t-마지막,64);마지막=t;
-    if(!멈춤&&!document.hidden){위치+=간격*0.035;맞추기()}
-    requestAnimationFrame(한프레임);
-  }
-  if(!줄임)requestAnimationFrame(한프레임);
-})();
-</script>` : ''}
 ${자료실.띠}
 ${광고칸('첫화면')}
 ${스토어켜짐 ? `<section class="추천" aria-label="스토어"><div class="제목줄"><h2>스토어</h2></div><div class="상품목록">${(상품설정.상품 || []).filter((p) => Number(p.가격) > 0 && !p.목록숨김).map((p) => `<a class="상품카드" href="${길(`/products/${p.id}/`)}">${p.이미지 ? `<img src="${길('/products/img/' + encodeURI(p.이미지))}" alt="${막기(p.이름)} 표지" width="800" height="1000">` : ''}<b>${막기(p.이름)}</b><span>${막기(p.한줄)}</span><em>${Number(p.가격).toLocaleString('ko-KR')}원</em></a>`).join('')}</div></section>` : ''}
@@ -819,10 +748,6 @@ if (검수용 && process.env.SITE_CNAME) 쓰기('CNAME', process.env.SITE_CNAME.
   ['/', '/notices/', '/about/', '/terms/', '/privacy/', '/refund/', ...가이드결과.경로목록, ...자료실.경로목록, ...상품결과.경로목록, ...공고.filter(충실한가).map((x) => `/notice/${x.id}/`)].map((u) => `  <url><loc>${주소}${u}</loc><lastmod>${오늘글}</lastmod></url>`)
     .concat(지난.filter(충실한가).map((x) => `  <url><loc>${주소}/notice/${x.id}/</loc><lastmod>${x.deadline}</lastmod></url>`)).join('\n') + `\n</urlset>\n`);
 
-if (추천.length) {
-  추천.forEach((r) => { fs.mkdirSync(path.join(결과, '추천'), { recursive: true }); fs.copyFileSync(path.join(추천폴더, r.image), path.join(결과, '추천', r.image)); });
-  console.log(`  추천 배너  ${추천.length}장`);
-}
 const 원본 = path.join(뿌리, '원본');
 if (fs.existsSync(원본)) fs.readdirSync(원본).forEach((f) => fs.copyFileSync(path.join(원본, f), path.join(결과, f)));
 
