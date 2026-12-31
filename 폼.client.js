@@ -44,9 +44,12 @@
       return;
     }
     show(card(el('p', { text: '양식을 불러오는 중이에요…' })));
-    call(API + '?a=form&id=' + encodeURIComponent(id)).then(function (d) {
+    call(API + '?a=form&id=' + encodeURIComponent(id) + '&_=' + Date.now()).then(function (d) {
       if (d && d['상태'] === '받는 중') form(d);
-      else if (d && d['상태'] === '마감') message('접수가 끝났어요', d['제목'] || '');
+      else if (d && d['상태'] === '마감') {   // 마감 멘트를 정해 두었으면 그 글을 보여 준다
+        if (d['멘트']) message(d['제목'] || '접수가 끝났어요', String(d['멘트']));
+        else message('접수가 끝났어요', d['제목'] || '');
+      }
       else if (d && d['살아있음']) message('준비 중이에요', '양식 받기를 준비하고 있어요. 조금 뒤에 다시 열어 주세요.', true);
       else if (d && /찾을 수 없/.test(d['오류'] || '')) message('양식을 찾을 수 없어요', '받은 링크를 다시 확인해 주세요.', true);
       else message('양식을 열 수 없어요', (d && d['오류']) || '잠시 뒤 다시 시도해 주세요.', true);
