@@ -89,11 +89,13 @@ const 공고 = 살아있는.filter((x) => !모음인가(x) && !안내글인가(x
 // { 번호: { summary, benefit, deadline } } — deadline 은 자료의 마감일이 원문과 달랐던 것만 적는다.
 const 지난요약 = (() => { try { return JSON.parse(fs.readFileSync(path.join(뿌리, '자료', '지난요약.json'), 'utf8')); } catch (e) { return {}; } })();
 const 요약보충 = (x) => { const 보 = 지난요약[x.id]; return 보 && !String(x.summary || '').trim() ? { ...x, summary: 보.summary, benefit: x.benefit || 보.benefit || '', deadline: 보.deadline || x.deadline } : x; };
+// 공고가 우리 자료에 처음 올라온 날(첫 화면의 "새로 올라온 순")
+const 처음본날 = new Map();
 const 지난 = (() => {
   const 산번호 = new Set(살아있는.map((x) => x.id));
   const 같은글 = (x) => x.link + '|' + x.title;
   const 본글 = new Set(살아있는.map(같은글));
-  return require('./지난공고.js')({ 뿌리, 자료경로, 오늘글 })
+  return require('./지난공고.js')({ 뿌리, 자료경로, 오늘글, 처음본날 })
     .filter((x) => !산번호.has(x.id))
     .map(요약보충)
     .map((x) => ({ ...x, title: 제목정리(x.title) || x.title, region: 모음.이름.some((n) => (x.region || '').includes(n)) || /^모음/.test(x.region || '') ? '' : x.region }))
@@ -593,7 +595,7 @@ const 첫화면스크립트 = `<script>
 
 const 가이드결과 = 가이드켜짐 ? require('./가이드페이지.js')({ 뿌리, 틀, 길, 막기, 쓰기, 광고칸 }) : { 경로목록: [], 글수: 0, 목록: [] };
 const 자료실 = require('./자료실페이지.js')({ 상품설정, 스토어켜짐, 설정: 자료실설정, 검수용, 뿌리, 결과, 틀, 길, 막기, 쓰기, 광고칸, 가이드: 가이드결과.목록 });
-const 새화면 = require('./새홈.js')({ 공고, 오늘글, 길, 막기, 쓰기, 뿌리, 멤버십켜짐, 서버: String(로그인설정.서버 || '').replace(/\/+$/, '') });
+const 새화면 = require('./새홈.js')({ 공고, 처음본날, 오늘글, 길, 막기, 쓰기, 뿌리, 멤버십켜짐, 서버: String(로그인설정.서버 || '').replace(/\/+$/, '') });
 const 미니딱지스크립트 = `<script>(function(){var 오늘=new Date();오늘.setHours(0,0,0,0);[].slice.call(document.querySelectorAll('.미니')).forEach(function(c){var d=c.dataset.deadline;if(!d||d==='상시')return;var n=Math.round((new Date(d+'T00:00:00')-오늘)/86400000);if(n<0){c.remove();return}var b=c.querySelector('.디');if(b){b.textContent=n===0?'오늘 마감':'D-'+n;b.classList.toggle('급',n<=3)}})})();</script>`;
 const 첫화면본문 = `
 ${새화면.홈스테이지}
@@ -605,7 +607,7 @@ ${스토어켜짐 ? `<section class="추천" aria-label="스토어"><div class="
 
 쓰기('index.html', 틀({
   제목: '아티스트 코치 · 예술인을 위한 지원사업 공고',
-  설명: `전국 예술 지원사업 공고 ${공고.length}건을 마감 임박 순으로. 원문 링크와 함께 한곳에서 확인하세요.`,
+  설명: `전국 예술 공고 ${공고.length}건을 오디션·단원, 강사 자리, 지원금·공모, 직원 채용으로 나눠 보여 드려요. 원문 링크와 함께 확인하세요.`,
   경로: '/', 본문: 첫화면본문, 현재: '공고', 스크립트: 새화면.홈스크립트 + 미니딱지스크립트,
 }));
 

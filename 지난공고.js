@@ -7,13 +7,13 @@
 const cp = require('child_process');
 const fs = require('fs');
 
-module.exports = ({ 뿌리, 자료경로, 오늘글 }) => {
+module.exports = ({ 뿌리, 자료경로, 오늘글, 처음본날 = new Map() }) => {
   const git = (args, input) => cp.execFileSync('git', args, { cwd: 뿌리, input, maxBuffer: 1 << 30, stdio: ['pipe', 'pipe', 'pipe'] });
   const 마지막 = new Map();   // 번호 → { x: 가장 최근 내용, 본날: 마지막으로 자료에 있던 날 }
   const 담기 = (글, 본날) => {
     let 목록;
     try { 목록 = JSON.parse(글.replace(/^\uFEFF/, '')); } catch (e) { return; }
-    if (Array.isArray(목록)) 목록.forEach((x) => { if (x && x.id) 마지막.set(x.id, { x, 본날 }); });
+    if (Array.isArray(목록)) 목록.forEach((x) => { if (x && x.id) { 마지막.set(x.id, { x, 본날 }); if (!처음본날.has(x.id)) 처음본날.set(x.id, 본날); } });
   };
   try {
     // 깃허브에서 만들 때는 최근 기록 한 개만 받아 오므로 전체 기록을 마저 받는다
