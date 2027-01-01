@@ -362,6 +362,7 @@
     var 출석 = String(나['출석시각'] || ''), 관람 = String(나['관람시각'] || ''), 입금 = String(나['입금'] || '');
     var 입금됨 = /입금함|입금 ?완료|^완료$/.test(입금);
     var 이번 = !출석 ? 2 : !관람 ? 3 : 4;
+    var 다함 = !!출석 && !!관람;   // 회사가 '사진 다시 요청'을 하면 한쪽 시각이 비어 다시 거짓이 된다
     function 시각글(s) { var t = 때(s); return t ? 날시(t) : s; }
     function 줄(n, 이름, 설명, 끝) {
       return el('li', { class: 끝 ? 'done' : n === 이번 ? 'now' : '' }, [
@@ -381,7 +382,7 @@
     ]);
 
     var 할일;
-    if (관람) {
+    if (다함) {
       할일 = el('div', { class: 'card good' }, [
         el('h2', { text: 입금됨 ? '알바비를 입금했어요' : '관람 인증이 끝났어요' }),
         el('p', { text: 입금됨 ? '통장을 확인해 주세요. 함께해 주셔서 고마워요.' : '알바비는 1일 안에 입금돼요.' })
@@ -403,7 +404,7 @@
     }
 
     var 밖으로 = null;
-    if (카톡 && !관람) {
+    if (카톡 && !다함) {
       밖으로 = el('div', { class: 'card kakao' }, [
         el('p', { style: 'margin-top:0', text: '사진 찍기가 안 되면 인터넷 앱에서 열어 주세요. 그때는 ‘신청한 적 있어요’로 들어오면 돼요.' }),
         el('a', { class: 'btn line', href: 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href), text: '인터넷 앱에서 열기' })
@@ -412,7 +413,7 @@
 
     show(
       card(el('h1', { text: 나['성함'] + '님' + (알림 ? ', ' + 알림 : '') }),
-        el('p', { class: 'sub', text: 관람 ? '진행 상황이에요.' : 출석 ? '공연이 끝나면 이 링크를 다시 열어 주세요.' : '공연 날 이 링크를 다시 열어 주세요.' })),
+        el('p', { class: 'sub', text: 다함 ? '진행 상황이에요.' : 출석 ? '공연이 끝나면 이 링크를 다시 열어 주세요.' : '공연 날 이 링크를 다시 열어 주세요.' })),
       할일,
       card(el('h2', { text: '내 진행 상황' }), steps, button('다시 확인하기', 'btn line', load)),
       밖으로,
@@ -430,7 +431,7 @@
       var file = input.files && input.files[0];
       if (!file) return;
       show(card(el('p', { text: '사진을 준비하는 중이에요…' })));
-      줄이기(file).then(function (url) { 미리보기(d, 종류, url); }).catch(function () {
+      줄이기(file).then(function (사진) { 미리보기(d, 종류, 사진); }).catch(function () {
         show(card(el('h2', { text: '사진을 읽지 못했어요' }), el('p', { text: '다시 찍어 주세요.' }),
           button('📷 다시 찍기', 'btn big', function () { 찍기(d, 종류); }),
           button('돌아가기', 'btn line', function () { route(d); })));
@@ -438,7 +439,7 @@
     };
     input.click();
   }
-  // 긴 변 1200px · jpeg 0.7. 600,000자를 넘으면 더 줄인다.
+  // 큰 사진: 긴 변 1200px · jpeg 0.7, 600,000자까지. 작은 사진(회사가 한 화면에 깔아 보는 것): 240px · 0.6, 30,000자까지.
   function 줄이기(file) {
     return new Promise(function (ok, no) {
       var im = new Image();
@@ -446,8 +447,7 @@
       im.onerror = function () { URL.revokeObjectURL(src); no(new Error('read')); };
       im.onload = function () {
         URL.revokeObjectURL(src);
-        var 단계 = [[1200, 0.7], [1200, 0.55], [1000, 0.55], [800, 0.5], [640, 0.45]];
-        try {
+        function 그리기(단계, 최대) {
           for (var i = 0; i < 단계.length; i++) {
             var k = Math.min(1, 단계[i][0] / Math.max(im.naturalWidth, im.naturalHeight));
             var c = document.createElement('canvas');
@@ -457,21 +457,31 @@
             g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
             g.drawImage(im, 0, 0, c.width, c.height);
             var url = c.toDataURL('image/jpeg', 단계[i][1]);
-            if (/^data:image\/jpeg;base64,/.test(url) && url.length <= 600000) return ok(url);
+            if (/^data:image\/jpeg;base64,/.test(url) && url.length <= 최대) return url;
           }
+          return '';
+        }
+        try {
+          var 큰 = 그리기([[1200, 0.7], [1200, 0.55], [1000, 0.55], [800, 0.5], [640, 0.45]], 600000);
+          if (큰) return ok({ 큰: 큰, 작은: 그리기([[240, 0.6], [240, 0.45], [200, 0.4], [160, 0.35]], 30000) });
         } catch (e) { /* 너무 큰 사진 등 */ }
         no(new Error('big'));
       };
       im.src = src;
     });
   }
-  function 미리보기(d, 종류, url) {
+  function 미리보기(d, 종류, 사진) {
     적는중 = true;
     var warn = el('p', { class: 'warn', role: 'alert' });
+    var 알림 = el('p', { class: 'sub', role: 'status' });
     var send = button('이 사진으로 인증', 'btn big');
     var again = button('📷 다시 찍기', 'btn line', function () { 찍기(d, 종류); });
     var cancel = button('취소', 'btn line', function () { load(); });
-    function 잠그기(x) { send.disabled = again.disabled = cancel.disabled = x; send.textContent = x ? '올리는 중… 화면을 닫지 마세요' : '이 사진으로 인증'; }
+    function 잠그기(x) {
+      send.disabled = again.disabled = cancel.disabled = x;
+      if (x) send.textContent = '올리는 중…';
+      알림.textContent = x ? '올리는 중이에요… 창을 닫지 마세요' : '';
+    }
     function 됐다() {
       적는중 = false;
       show(card(el('p', { text: '불러오는 중이에요…' })));
@@ -479,30 +489,44 @@
         message(종류 + ' 인증이 됐어요', '화면을 불러오지 못했어요. 인터넷을 확인하고 다시 불러와 주세요.', true);
       });
     }
+    function 실패(text) { 잠그기(false); send.textContent = '다시 보내기'; warn.textContent = text; }
+    // 답을 못 받았어도 저장은 됐을 수 있어, 그만두기 전에 상태를 한 번 더 확인한다
+    function 다시보기(text) {
+      상황().then(function (now) {
+        if (now && now['나'] && now['나'][종류 + '시각']) 됐다();
+        else 실패(text);
+      }).catch(function () { 실패(text); });
+    }
+    // 여럿이 한꺼번에 올려 서버가 바쁘거나 끊기면 3초·6초 뒤에 두 번 더 보낸다(몰리지 않게 1초 안에서 흩어서)
+    function 보내기(몇번) {
+      function 또(text) {
+        if (몇번 >= 2) return 다시보기(text);
+        setTimeout(function () { 보내기(몇번 + 1); }, (몇번 ? 6000 : 3000) + Math.random() * 1000);
+      }
+      var body = { a: 'crewphoto', id: id, m: 표.m, t: 표.t, '종류': 종류, '사진': 사진.큰 };
+      if (사진.작은) body['작은사진'] = 사진.작은;
+      post(body, 90).then(function (r) {
+        var 말 = String((r && r['오류']) || '');
+        if (r && (r['완료'] || /인증은 이미 끝났어요/.test(말))) 됐다();   // 앞에 보낸 것이 저장돼 있던 경우도 성공
+        else if (/저장하지 못했/.test(말)) 또(말);
+        else 다시보기(말 || '올리지 못했어요. 다시 눌러 주세요.');
+      }).catch(function () {
+        또('올라간 것이 확인되지 않았어요. 인터넷을 확인하고 다시 눌러 주세요.');
+      });
+    }
     send.onclick = function () {
       warn.textContent = '';
       잠그기(true);
-      var back = function (text) { 잠그기(false); warn.textContent = text; };
-      // 답을 못 받았어도 저장은 됐을 수 있어, 상태를 한 번 더 확인한다
-      var 다시보기 = function (text) {
-        return 상황().then(function (now) {
-          if (now && now['나'] && now['나'][종류 + '시각']) 됐다();
-          else back(text);
-        }).catch(function () { back(text); });
-      };
-      post({ a: 'crewphoto', id: id, m: 표.m, t: 표.t, '종류': 종류, '사진': url }, 90).then(function (r) {
-        if (r && r['완료']) 됐다();
-        else 다시보기((r && r['오류']) || '올리지 못했어요. 다시 눌러 주세요.');
-      }).catch(function () {
-        다시보기('올라간 것이 확인되지 않았어요. 인터넷을 확인하고 다시 눌러 주세요.');
-      });
+      보내기(0);
     };
     show(card(el('h2', { text: 종류 + ' 인증 사진', style: 'margin:0' }),
-      el('img', { class: 'shot', src: url, alt: '방금 찍은 사진' }),
-      warn, send, again, cancel));
+      el('img', { class: 'shot', src: 사진.큰, alt: '방금 찍은 사진' }),
+      warn, 알림, send, again, cancel));
   }
 
   window.addEventListener('beforeunload', function (e) { if (적는중) { e.preventDefault(); e.returnValue = ''; } });
+  // 뒤로 가기로 예전 화면이 그대로 살아나면 서버 답을 다시 받는다
+  window.addEventListener('pageshow', function (e) { if (e.persisted) load(); });
   기억읽기();
   load();
 })();
