@@ -35,9 +35,11 @@ p{margin:10px 0 0;white-space:pre-wrap}
 .kakao b{display:block;font-size:21px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
-.grid button{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:#D9DEEB;cursor:pointer;font:inherit;font-size:16px;color:var(--sub)}
+.grid .photo{display:block;position:relative;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:#D9DEEB;cursor:pointer;font:inherit;font-size:16px;color:var(--sub)}
+.cell{display:flex;flex-direction:column;gap:5px;min-width:0;margin-bottom:6px}
+.pick{width:100%;min-height:54px;padding:6px;font:inherit;font-size:20px;font-weight:800;line-height:1.2;border-radius:12px;border:2px solid var(--brand);background:#fff;color:var(--brand);cursor:pointer}
+.pick.on{border-color:#C4124B;background:#C4124B;color:#fff}
 .grid img{display:block;width:100%;height:100%;object-fit:cover}
-.grid button{position:relative}
 .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:28px;line-height:66px;padding-left:5px;pointer-events:none}
 .view{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#000;color:#fff}
 .top{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
@@ -50,6 +52,11 @@ p{margin:10px 0 0;white-space:pre-wrap}
 .arrows button{flex:1;min-height:56px;font:inherit;font-size:20px;font-weight:800;border-radius:12px;border:2px solid #777;background:transparent;color:#fff;cursor:pointer}
 .arrows button:disabled{opacity:.3}
 .bottom .btn{margin-top:8px}
+.bottom .pick{margin-top:8px;font-size:21px;min-height:58px}
+.pickbar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:2px 10px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:2px solid var(--line)}
+.pickbar .btn{max-width:880px;margin:8px auto 0}
+body.picked .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.field{display:block;width:100%;min-height:60px;margin-top:10px;padding:10px 14px;font:inherit;font-size:21px;color:var(--ink);border:2px solid var(--line);border-radius:12px}
 .tip{margin:8px 0 0;text-align:center;font-size:18px;color:#FFE27A}
 .tip a{color:#fff}
 .sheet{position:fixed;inset:0;z-index:20;overflow:auto;background:rgba(11,27,59,.7);padding:24px 12px}

@@ -93,6 +93,79 @@
       바깥열기());
   }
 
+  // ───── 고르기와 보내기 (2027-01-01 영감) ─────
+  var 고른 = {}, 단추들 = [], 보낸것 = null, 보낸이름 = '', 저장칸 = 'album_pick_' + id;
+  function 고른목록() { return 사진.filter(function (p) { return 고른[p.id]; }); }
+  function 표시값() { return 고른목록().map(function (p) { return p.id; }).join(','); }
+  function 기억하기() { try { localStorage.setItem(저장칸, JSON.stringify(고른목록().map(function (p) { return p.id; }))); } catch (e) { /* 기억 못 해도 고르기는 된다 */ } }
+  function 기억읽기() {
+    var 옛 = [];
+    try { 옛 = JSON.parse(localStorage.getItem(저장칸) || '[]'); } catch (e) { 옛 = []; }
+    고른 = {};
+    if (Array.isArray(옛)) 옛.forEach(function (x) { if (사진.some(function (p) { return p.id === x; })) 고른[x] = true; });
+  }
+  function 단추칠(b, on) {
+    b.className = 'pick' + (on ? ' on' : '');
+    b.textContent = on ? '♥ 골랐어요' : '♡ 고르기';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  function 개수말(list) {
+    return list.some(영상인가) ? '고른 사진·영상 ' + list.length + '개' : '고른 사진 ' + list.length + '장';
+  }
+  var 아래 = el('div', { class: 'pickbar' });
+  var 보내기단추 = button('', 'btn', 보내기창);
+  아래.appendChild(보내기단추);
+  아래.hidden = true;
+  document.body.appendChild(아래);
+  function 아래칠() {
+    var list = 고른목록();
+    아래.hidden = !list.length;
+    document.body.classList.toggle('picked', !!list.length);
+    if (!list.length) return;
+    보내기단추.textContent = 보낸것 === 표시값() ? '✓ 보냈어요 · 다시 보내기' : 개수말(list) + ' 보내기';
+  }
+  function 고르기바꿈(n) {
+    var p = 사진[n];
+    if (고른[p.id]) delete 고른[p.id]; else 고른[p.id] = true;
+    기억하기();
+    if (단추들[n]) 단추칠(단추들[n], !!고른[p.id]);
+    아래칠();
+  }
+  function 보내기창() {
+    var s = sheet();
+    var 이름칸 = el('input', { type: 'text', class: 'field', id: 'who', maxlength: '20', autocomplete: 'name', placeholder: '성함 (안 적어도 돼요)' });
+    이름칸.value = 보낸이름;
+    var 알림 = el('p', { role: 'alert' });
+    var 보냄 = button(개수말(고른목록()) + ' 보내기', 'btn', function () { 보내기(s, 이름칸.value.trim()); });
+    s.set(el('h1', { text: 개수말(고른목록()) + (고른목록().some(영상인가) ? '를 보낼게요' : '을 보낼게요') }), el('label', { for: 'who', class: 'sub', text: '성함을 적어 주시면 좋아요' }), 이름칸, 알림, 보냄);
+  }
+  function 보내기(s, 이름) {
+    var list = 고른목록(), 값 = 표시값();
+    if (!list.length) return s.close();
+    보낸이름 = 이름;
+    s.set(el('h1', { text: '보내는 중이에요…' }), el('p', { text: '잠시만 기다려 주세요.' }));
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort(); }, 60000);
+    fetch(API, {
+      method: 'POST', credentials: 'omit', redirect: 'follow', signal: stop.signal,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ a: 'albumpick', id: id, 고른: list.map(function (p) { return { id: p.id, 이름: String(p['이름'] || '') }; }), 이름: 이름, 기기: ua.slice(0, 300) })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (d && d['완료']) {
+        보낸것 = 값; 아래칠();
+        var 수 = d['고른수'] || list.length;
+        s.set(el('h1', { text: (list.some(영상인가) ? '고른 사진·영상 ' + 수 + '개를' : '고른 사진 ' + 수 + '장을') + ' 보냈어요' }), el('p', { text: '고맙습니다.' }));
+        return;
+      }
+      s.set(el('h1', { text: '보내지 못했어요' }), el('p', { text: String((d && d['오류']) || '잠시 뒤 다시 눌러 주세요.') }));
+    }).catch(function () {
+      s.set(el('h1', { text: '보내졌는지 확인이 안 돼요' }), el('p', { text: '인터넷 연결을 확인하고 다시 보내 주세요. 두 번 보내도 괜찮아요.' }), button('다시 보내기', 'btn', function () { 보내기(s, 이름); }));
+    }).finally(function () { clearTimeout(timer); });
+  }
+
   // ───── 크게 보기 ─────
   var view = null;
   function openView(n) {
@@ -103,15 +176,20 @@
     var next = button('다음 ›', '', function () { go(1); });
     var save = button('사진 저장', 'btn', function () { 저장(); });
     var tip = el('p', { class: 'tip' });
+    var pick = button('', 'pick', function () {
+      고르기바꿈(at); 단추칠(pick, !!고른[사진[at].id]);
+      if (!영상인가(사진[at])) tip.textContent = 고른[사진[at].id] ? '다 고른 뒤 ‘닫기’를 누르고 ‘보내기’를 눌러 주세요' : '';
+    });
     var root = el('div', { class: 'view', role: 'dialog', 'aria-modal': 'true' }, [
       el('div', { class: 'top' }, [count, button('✕ 닫기', '', function () { history.back(); })]),
       stage,
-      el('div', { class: 'bottom' }, [el('div', { class: 'arrows' }, [prev, next]), save, tip])]);
+      el('div', { class: 'bottom' }, [el('div', { class: 'arrows' }, [prev, next]), pick, save, tip])]);
     var at = n, ready = null, turn = 0;
 
     function paint() {
       count.textContent = (at + 1) + ' / ' + 사진.length;
       var p = 사진[at];
+      단추칠(pick, !!고른[p.id]);
       stage.textContent = '';   // 앞 영상은 여기서 멈춘다
       stage.appendChild(영상인가(p) ? el('iframe', { src: 영상틀(p), title: (at + 1) + '번 영상', allow: 'autoplay; fullscreen', allowfullscreen: '' }) : el('img', { src: 큰(p), alt: (at + 1) + '번 사진' }));
       prev.disabled = at === 0;
@@ -176,7 +254,7 @@
     var n = view.at();
     view.root.remove(); view = null;
     document.body.style.overflow = '';
-    var tile = app.querySelectorAll('.grid button')[n];
+    var tile = app.querySelectorAll('.grid .photo')[n];
     if (tile) tile.scrollIntoView({ block: 'nearest' });
   }
   window.addEventListener('popstate', closeView);
@@ -278,6 +356,7 @@
     if (그림들.length) 몇.push('사진 ' + 그림들.length + '장');
     if (영상수) 몇.push('영상 ' + 영상수 + '개');
     head.appendChild(el('p', { class: 'sub', text: 몇.join(' · ') + ' · 누르면 크게 보여요' }));
+    head.appendChild(el('p', { text: '마음에 드는 것은 ‘♡ 고르기’를 누르고, 맨 아래 ‘보내기’를 눌러 주세요.' }));
     if (d['더있음']) head.appendChild(el('p', { class: 'sub', text: '처음 ' + 사진.length + '개만 보여요.' }));
     var kakao = null;
     if (카톡) kakao = el('div', { class: 'card kakao' }, [el('b', { text: "저장하려면 사진을 길게 누르고 ‘이미지 저장’" }), el('p', { class: 'sub', text: '단추로 저장하고 싶으면 아래를 눌러 주세요.' }), 바깥열기()]);
@@ -285,9 +364,11 @@
     if (영상수) head.appendChild(el('p', { class: 'sub', text: '▶ 표시는 영상이에요. 영상은 하나씩 눌러서 저장해 주세요.' }));
     var grid = el('div', { class: 'grid' });
     var 못본 = 0, 알림 = null;
+    기억읽기();
+    단추들 = [];
     사진.forEach(function (p, n) {
       var img = el('img', { src: 작은(p), alt: (n + 1) + (영상인가(p) ? '번 영상' : '번 사진'), loading: 'lazy' });
-      var tile = button('', '', function () { openView(n); });
+      var tile = button('', 'photo', function () { openView(n); });
       tile.appendChild(img);
       if (영상인가(p)) tile.appendChild(el('span', { class: 'play', 'aria-hidden': 'true', text: '▶' }));
       img.onerror = function () {
@@ -295,12 +376,17 @@
         tile.textContent = '사진을 못 불러왔어요';
         if (++못본 >= 4 && !알림) { 알림 = card(el('p', { text: '사진이 안 보이면 링크를 보낸 분께 알려 주세요.' })); app.insertBefore(알림, grid); }
       };
-      grid.appendChild(tile);
+      var pick = button('', 'pick', function () { 고르기바꿈(n); });
+      단추칠(pick, !!고른[p.id]);
+      단추들[n] = pick;
+      grid.appendChild(el('div', { class: 'cell' }, [tile, pick]));
     });
     show(kakao, head, grid);
+    아래칠();
   }
 
   function load() {
+    아래.hidden = true;
     if (!/^[A-Za-z0-9]{6,24}$/.test(id)) return message('사진첩을 찾을 수 없어요', '받은 링크를 처음부터 끝까지 그대로 열어 주세요.');
     show(card(el('p', { text: '사진을 불러오는 중이에요…' })));
     var stop = new AbortController();
