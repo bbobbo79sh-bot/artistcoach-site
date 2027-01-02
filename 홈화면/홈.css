@@ -14,7 +14,7 @@ main.틀:has(.새홈){max-width:none;padding:0}
 /* 첫 화면: 무엇을 찾고 계세요? */
 .새홈 .찾기{max-width:980px;margin:0 auto;padding:22px 18px 0}
 .새홈 .찾기 [hidden]{display:none}
-.새홈 .찾기 h1{font-size:clamp(26px,5vw,36px);line-height:1.25;letter-spacing:-.045em;margin:4px 0 16px}
+.새홈 .찾기 h1,.새홈 .찾기 #찾-제목{font-size:clamp(26px,5vw,36px);line-height:1.25;letter-spacing:-.045em;margin:4px 0 16px}
 .새홈 .찾-live{margin:0;font-size:13px;font-weight:800;color:var(--깊음)}
 .새홈 .찾기 button,.새홈 .찾기 input,.새홈 .찾기 select{font:inherit;color:var(--ink)}
 .새홈 .찾기 button{cursor:pointer}

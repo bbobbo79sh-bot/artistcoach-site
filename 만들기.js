@@ -456,6 +456,7 @@ a.행:hover .제목 b{color:var(--깊음)}
 .구매폼 .결제알림{color:#b00020;font-size:14px;margin:0}
 .바닥{margin-top:52px;border-top:1px solid var(--선);padding:26px 0 40px;font-size:13px;color:var(--sub);line-height:1.8}
 .바닥 a{color:var(--sub)}
+@media (max-width:820px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
 `;
 
 // ───────── 공통 틀 ─────────
@@ -475,6 +476,7 @@ ${네이버확인 ? `<meta name="naver-site-verification" content="${네이버�
 ${통계코드 ? `<script data-goatcounter="https://${통계코드}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>` : ''}
 ${색인 && !검수용 ? '' : '<meta name="robots" content="noindex, nofollow">'}
 <link rel="canonical" href="${주소}${경로}">
+${검수용 ? '' : `<link rel="alternate" type="application/rss+xml" title="아티스트 코치 새 공고" href="${길('/rss.xml')}">`}
 <link rel="icon" href="${길('/favicon.ico')}" sizes="any">
 <link rel="icon" href="${길('/logo.svg')}" type="image/svg+xml">
 <link rel="icon" href="${길('/icon-192.png')}" type="image/png" sizes="192x192">
@@ -641,6 +643,12 @@ const 접수중목록 = (x) => {
   if (!고른.length) return '';
   return `<section class="일반글 접수중"><h2>지금 접수 중인 공고</h2><ul>${고른.map((y) => `<li><a href="${길(`/notice/${y.id}/`)}">${막기(y.title)}</a><small>${막기(y.org)} · ${y.deadline === '상시' ? '상시 접수' : 날짜짧게(y.deadline) + ' 마감'}</small></li>`).join('')}</ul></section>`;
 };
+// 참가비·응모비를 내야 하는 공고는 글에 알려 준다. 금액이 같이 적혀 있을 때만(잘못 붙이지 않으려고).
+const 돈드는가 = (x) => {
+  const 글 = `${x.summary || ''} / ${x.benefit || ''}`;
+  if (/(참가비|출품료|응모료|응모비|접수비|심사비)[은는이가]?\s*(전액\s*)?(없|무료|0원|지원)/.test(글)) return false;
+  return /(참가비|출품료|응모료|응모비|접수비|심사비)[^./]{0,30}?\d[\d,]*\s*(만\s*)?(원|달러|유로|엔|파운드)/.test(글);
+};
 const 공고쪽 = (x, 끝) => {
   const 정보 = [
     x.benefit && ['지원 내용', 막기(x.benefit), '혜택행'],
@@ -659,6 +667,7 @@ const 공고쪽 = (x, 끝) => {
   <dl class="정보">${정보.map(([이름, 값, 클래스]) => `<div${클래스 ? ` class="${클래스}"` : ''}><dt>${이름}</dt><dd>${값}</dd></div>`).join('')}</dl>
   <p class="출처줄"><span class="라벨">원문</span><b>${막기(x.org)}</b>의 공고 · ${막기(호스트(x.link))}${x.summary || x.benefit ? '<br>요약과 지원내용은 이 원문을 읽고 정리했어요.' : 끝 ? '' : '<br>이 공고의 요약은 원문을 읽고 정리하는 중이에요.'}</p>
   ${x.summary ? `<p class="요약">${막기(x.summary)}</p>` : 끝 ? '' : `<p class="요약 없음글">요약을 준비하고 있어요. 자세한 내용은 원문에서 확인해 주세요.</p>`}
+  ${!끝 && 돈드는가(x) ? '<p class="안내"><b>참가비(응모비)를 내는 공고예요.</b> 금액과 환불 조건을 원문에서 확인한 뒤 신청하세요.</p>' : ''}
   ${추가글(x.id)}
   ${로그인 && !끝 ? `<div style="margin-top:12px">${로그인.관심단추(x.id)}</div>` : ''}
   ${끝 ? '' : '<p class="안내">지원 조건, 금액, 마감 시각은 바뀔 수 있어요. 지원 전에 꼭 원문 공고에서 다시 확인해 주세요.</p>'}
@@ -668,7 +677,8 @@ ${끝 ? '' : 자료실.관련(자료실설정['공고상세에_넣을_자료'] |
 ${광고칸('공고상세')}
 ${끝 ? '' : `<script>(function(){var b=document.getElementById('딱지'),d=b.dataset.d;if(d==='상시')return;var o=new Date();o.setHours(0,0,0,0);var n=Math.round((new Date(d+'T00:00:00')-o)/86400000);b.textContent=n<0?'마감됨':n===0?'오늘 마감':'D-'+n;b.classList.toggle('급',n<=3)})();</script>`}`;
   쓰기(`notice/${x.id}/index.html`, 틀({
-    제목: `${끝 ? '[마감] ' : ''}${x.title} · 아티스트 코치`,
+    // 학교 공고는 제목이 서로 같아서, 기관 이름이 제목에 없으면 뒤에 붙인다(검색 결과에서 구별되게, 2027-01-02)
+    제목: `${끝 ? '[마감] ' : ''}${x.title}${x.title.replace(/\s/g, '').includes(String(x.org || '').replace(/\s/g, '').slice(0, 4)) ? '' : ` - ${x.org}`} · 아티스트 코치`,
     설명: `${x.org} · ${x.deadline === '상시' ? '상시 접수' : 끝 ? 해날짜(x.deadline) + ' 마감된 공고' : 날짜짧게(x.deadline) + ' 마감'} · ${x.benefit || x.summary || x.title}`.slice(0, 150),
     경로: `/notice/${x.id}/`, 본문,
     색인: 충실한가(x),   // 요약이 있어야 검색에 노출한다. 요약이 없으면 noindex
@@ -753,6 +763,15 @@ if (검수용 && process.env.SITE_CNAME) 쓰기('CNAME', process.env.SITE_CNAME.
 쓰기('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   ['/', '/notices/', '/about/', '/terms/', '/privacy/', '/refund/', ...가이드결과.경로목록, ...자료실.경로목록, ...상품결과.경로목록, ...공고.filter(충실한가).map((x) => `/notice/${x.id}/`)].map((u) => `  <url><loc>${주소}${u}</loc><lastmod>${오늘글}</lastmod></url>`)
     .concat(지난.filter(충실한가).map((x) => `  <url><loc>${주소}/notice/${x.id}/</loc><lastmod>${x.deadline}</lastmod></url>`)).join('\n') + `\n</urlset>\n`);
+
+// 새 공고 알림 파일(RSS). 네이버 서치어드바이저에 등록하면 새 공고를 더 빨리 가져간다(2027-01-02).
+if (!검수용) {
+  const 새글 = 공고.filter(충실한가)
+    .map((x) => ({ x, 날: 처음본날.get(x.id) || x.posted || 오늘글 }))
+    .sort((a, b) => b.날.localeCompare(a.날)).slice(0, 60);
+  쓰기('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n<title>아티스트 코치 새 공고</title>\n<link>${주소}/notices/</link>\n<description>예술인을 위한 지원사업·오디션·채용 공고</description>\n<language>ko</language>\n` +
+    새글.map(({ x, 날 }) => `<item><title>${막기(`${x.title} - ${x.org}`)}</title><link>${주소}/notice/${x.id}/</link><guid>${주소}/notice/${x.id}/</guid><pubDate>${new Date(`${날}T09:00:00+09:00`).toUTCString()}</pubDate><description>${막기(`${x.deadline === '상시' ? '상시 접수' : 날짜짧게(x.deadline) + ' 마감'} · ${x.summary}`)}</description></item>`).join('\n') + `\n</channel></rss>\n`);
+}
 
 const 원본 = path.join(뿌리, '원본');
 if (fs.existsSync(원본)) fs.readdirSync(원본).forEach((f) => fs.copyFileSync(path.join(원본, f), path.join(결과, f)));

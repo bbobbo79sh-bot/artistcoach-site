@@ -62,7 +62,7 @@ module.exports = ({ 공고, 처음본날 = new Map(), 오늘글, 길, 막기, �
 </section>
 <section id="찾기목록" hidden>
   <div class="찾-위"><button type="button" class="찾-뒤로" id="찾-뒤로">‹ 처음으로</button><span class="찾-live" id="찾-건수"></span></div>
-  <h1 id="찾-제목"></h1>
+  <h2 id="찾-제목"></h2>
   <nav class="찾-갈래" id="찾-갈래" aria-label="공고 종류"></nav>
   <div class="찾-내"><label>내 분야<select id="찾-분야2"></select></label><label>내 지역<select id="찾-지역2"></select></label></div>
   <div class="찾-순서" id="찾-순서"></div>
