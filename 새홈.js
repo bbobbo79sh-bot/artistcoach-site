@@ -56,7 +56,7 @@ module.exports = ({ 공고, 처음본날 = new Map(), 오늘글, 길, 막기, �
     <form class="찾-검색" id="찾-폼" role="search"><input id="찾-q" type="search" placeholder="단어로 찾기 (합창, 방과후, 레지던시…)" aria-label="단어로 찾기"><button>찾기</button></form>
   </div>
   <div class="찾-문들" id="찾-문들"></div>
-  <p class="찾-곁"><a href="${길('/notices/')}">전체 공고 목록 보기 →</a><button type="button" id="찾-기타" hidden></button></p>
+  <p class="찾-곁"><a href="${길('/notices/')}">전체 공고 목록 보기 →</a><a href="${길('/new/')}">이번 주 새 공고 →</a><button type="button" id="찾-기타" hidden></button></p>
   <noscript><p><a href="${길('/notices/')}">전체 공고 목록 보기</a></p></noscript>
   <div class="찾-상자"><h2><span id="찾-새제목">새로 올라온 공고</span><small id="찾-새곁"></small></h2><div class="찾-목록 찾-두줄" id="찾-새"></div><button type="button" class="찾-더" id="찾-새더" hidden></button></div>
 </section>
@@ -85,6 +85,7 @@ fetch(S+'/library/preview').then(function(r){return r.json()}).then(function(j){
 
   const 목록본문 = `<div class="새목록">${글꼴}
 <h1>공고 <small>NOTICES</small></h1><p class="d2">중앙 정부·공공기관 → 광역 → 시·군·구 → 민간 순서로 모았어요. 마감이 아니라 <b>기관 순서</b>가 먼저예요. 공고마다 기관의 원문 링크로 이어져요.</p>
+<p class="d2">바로가기: <a href="${길('/new/')}">이번 주 새 공고</a> · <a href="${길('/incheon/')}">인천</a> · <a href="${길('/gyeonggi/')}">경기</a> · <a href="${길('/seoul/')}">서울</a> · <a href="${길('/gugak/')}">국악</a> · <a href="${길('/teach/')}">강사</a></p>
 <div class="tools"><div class="fr fr-접"><b>장르</b><span id="fF"></span></div><div class="fr fr-접"><b>지역</b><span id="fR"></span></div><div class="fr fr-구분"><b>구분</b><span id="fK"></span></div><div class="fr fr-접"><b>마감</b><span id="fP"></span></div><div class="fr fr-접"><b>기관별</b><span id="fJ"></span></div><div class="fr fr-검색"><b>검색</b><input class="sr" id="q" placeholder="공고 이름이나 기관 이름" aria-label="공고 검색"></div><button type="button" class="고르기" id="고르기" aria-expanded="false">분야·지역·마감 고르기</button></div>
 <div id="list"></div><div class="note" id="cn"></div></div>`;
 

@@ -457,6 +457,14 @@ a.행:hover .제목 b{color:var(--깊음)}
 .바닥{margin-top:52px;border-top:1px solid var(--선);padding:26px 0 40px;font-size:13px;color:var(--sub);line-height:1.8}
 .바닥 a{color:var(--sub)}
 @media (max-width:820px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
+.공유단추{display:inline-flex;align-items:center;min-height:42px;margin:12px 0 0;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--선);border-radius:999px;background:var(--면);color:inherit;cursor:pointer}
+.모음{margin-top:22px}.모음 h1{margin:0 0 6px;font-size:clamp(24px,5vw,32px);letter-spacing:-.04em}.모음 h1 small,.모음 h2 small{font-size:14px;font-weight:700;color:var(--sub)}
+.모음설명{margin:0 0 12px;color:var(--sub);font-size:14px}.모음 h2{margin:26px 0 6px;font-size:19px}
+.모음이동{display:flex;flex-wrap:wrap;gap:6px}.모음이동 a{padding:7px 12px;border:1px solid var(--선);border-radius:999px;background:var(--면);font-size:13.5px;font-weight:700;text-decoration:none;color:inherit}
+.모음이동 a[aria-current]{background:${brand};border-color:${brand};color:#fff}
+.모음 ul{list-style:none;margin:10px 0 0;padding:0;border:1px solid var(--선);border-radius:16px;background:var(--면);overflow:hidden}
+.모음 li+li{border-top:1px solid var(--선)}.모음 li a{display:grid;gap:3px;padding:13px 16px;color:inherit;text-decoration:none}
+.모음 li b{font-size:15.5px;line-height:1.45}.모음 li span{font-size:13.5px;font-weight:700;color:${brand}}.모음 li small{font-size:12.5px;color:var(--sub)}
 `;
 
 // ───────── 공통 틀 ─────────
@@ -513,6 +521,7 @@ ${본문}
   <div class="사업자">${법.바닥정보}</div>
 </footer>
 ${스크립트}
+${본문.includes('data-share') ? `<script>(function(){document.querySelectorAll('[data-share]').forEach(function(b){b.addEventListener('click',function(){var u=location.origin+location.pathname;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});return}var 끝=function(){b.textContent='주소를 복사했어요'};if(navigator.clipboard){navigator.clipboard.writeText(u).then(끝,function(){prompt('주소를 복사하세요',u)})}else{prompt('주소를 복사하세요',u)}})})})();</script>` : ''}
 ${광고스크립트}
 </body>
 </html>
@@ -649,12 +658,15 @@ const 돈드는가 = (x) => {
   if (/(참가비|출품료|응모료|응모비|접수비|심사비)[은는이가]?\s*(전액\s*)?(없|무료|0원|지원)/.test(글)) return false;
   return /(참가비|출품료|응모료|응모비|접수비|심사비)[^./]{0,30}?\d[\d,]*\s*(만\s*)?(원|달러|유로|엔|파운드)/.test(글);
 };
+// "원문 공고에서 확인해 주세요" 같은 빈 문구는 칸에 넣지 않는다(첫 화면과 같은 기준, 2027-01-02)
+const 빈말 = /원문|확인하지 못|확인해 주|공고에서 확인/;
+const 알맹이 = (s) => String(s || '').split(', ').filter((p) => !빈말.test(p)).join(', ').replace(/^[ ,·]+|[ ,·]+$/g, '');
 const 공고쪽 = (x, 끝) => {
   const 정보 = [
-    x.benefit && ['지원 내용', 막기(x.benefit), '혜택행'],
+    알맹이(x.benefit) && ['지원 내용', 막기(알맹이(x.benefit)), '혜택행'],
     ['기관', 막기(x.org)],
     x.region && ['지역', 막기(x.region)],
-    x.target && ['지원 대상', 막기(x.target)],
+    알맹이(x.target) && ['지원 대상', 막기(알맹이(x.target))],
     ['마감', x.deadline === '상시' ? '상시 접수' : 끝 ? 해날짜(x.deadline) : 날짜짧게(x.deadline)],
     x.posted && ['게시일', 날짜짧게(x.posted)],
   ].filter(Boolean);
@@ -669,6 +681,7 @@ const 공고쪽 = (x, 끝) => {
   ${x.summary ? `<p class="요약">${막기(x.summary)}</p>` : 끝 ? '' : `<p class="요약 없음글">요약을 준비하고 있어요. 자세한 내용은 원문에서 확인해 주세요.</p>`}
   ${!끝 && 돈드는가(x) ? '<p class="안내"><b>참가비(응모비)를 내는 공고예요.</b> 금액과 환불 조건을 원문에서 확인한 뒤 신청하세요.</p>' : ''}
   ${추가글(x.id)}
+  ${끝 ? '' : '<button type="button" class="공유단추" data-share>친구에게 보내기</button>'}
   ${로그인 && !끝 ? `<div style="margin-top:12px">${로그인.관심단추(x.id)}</div>` : ''}
   ${끝 ? '' : '<p class="안내">지원 조건, 금액, 마감 시각은 바뀔 수 있어요. 지원 전에 꼭 원문 공고에서 다시 확인해 주세요.</p>'}
 </article>
@@ -679,7 +692,7 @@ ${끝 ? '' : `<script>(function(){var b=document.getElementById('딱지'),d=b.da
   쓰기(`notice/${x.id}/index.html`, 틀({
     // 학교 공고는 제목이 서로 같아서, 기관 이름이 제목에 없으면 뒤에 붙인다(검색 결과에서 구별되게, 2027-01-02)
     제목: `${끝 ? '[마감] ' : ''}${x.title}${x.title.replace(/\s/g, '').includes(String(x.org || '').replace(/\s/g, '').slice(0, 4)) ? '' : ` - ${x.org}`} · 아티스트 코치`,
-    설명: `${x.org} · ${x.deadline === '상시' ? '상시 접수' : 끝 ? 해날짜(x.deadline) + ' 마감된 공고' : 날짜짧게(x.deadline) + ' 마감'} · ${x.benefit || x.summary || x.title}`.slice(0, 150),
+    설명: `${x.org} · ${x.deadline === '상시' ? '상시 접수' : 끝 ? 해날짜(x.deadline) + ' 마감된 공고' : 날짜짧게(x.deadline) + ' 마감'} · ${알맹이(x.benefit) || x.summary || x.title}`.slice(0, 150),
     경로: `/notice/${x.id}/`, 본문,
     색인: 충실한가(x),   // 요약이 있어야 검색에 노출한다. 요약이 없으면 noindex
   }));
@@ -720,6 +733,7 @@ const 고침 = (html) => html.replace(/href="\/(terms|privacy|refund)\/"/g, (m, 
   쓰기(`${경로}/index.html`, 틀({ 제목: `${이름} · 아티스트 코치`, 설명: `아티스트 코치 ${이름}`, 경로: `/${경로}/`, 본문: 고침(본문) }));
 });
 const 상품결과 = require('./상품페이지.js')({ 설정: 상품설정, 뿌리, 결과, 틀, 길, 막기, 쓰기, 사업자 });
+const 모음결과 = require('./모음페이지.js')({ 공고, 처음본날, 오늘글, 길, 막기, 쓰기, 뿌리, 틀, 날짜짧게 });   // 짧은 주소 모음 /new/ /teach/ /incheon/ …
 // 임시 공유 화면(암호로 잠근 것): 자료/임시공유/ 안의 폴더를 그대로 복사한다. 메뉴·사이트맵·robots 에는 넣지 않는다. 검수용에는 넣지 않는다.
 // 만드는 법·내리는 법은 도구/임시공유올리기.js 맨 위 설명 참고. 폴더를 지우면 주소가 사라진다.
 const 임시공유폴더 = path.join(뿌리, '자료', '임시공유');
@@ -761,7 +775,7 @@ if (애드센스) 쓰기('ads.txt', `google.com, pub-${애드센스.replace('ca-
 if (검수용 && process.env.SITE_CNAME) 쓰기('CNAME', process.env.SITE_CNAME.trim() + '\n');
 // 마감된 공고도 페이지가 남으므로 사이트맵에 넣는다(2026-12-24). 마감된 글의 고친 날짜는 마감일로 적는다.
 쓰기('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  ['/', '/notices/', '/about/', '/terms/', '/privacy/', '/refund/', ...가이드결과.경로목록, ...자료실.경로목록, ...상품결과.경로목록, ...공고.filter(충실한가).map((x) => `/notice/${x.id}/`)].map((u) => `  <url><loc>${주소}${u}</loc><lastmod>${오늘글}</lastmod></url>`)
+  ['/', '/notices/', '/about/', '/terms/', '/privacy/', '/refund/', ...가이드결과.경로목록, ...자료실.경로목록, ...상품결과.경로목록, ...모음결과.경로목록,...공고.filter(충실한가).map((x) => `/notice/${x.id}/`)].map((u) => `  <url><loc>${주소}${u}</loc><lastmod>${오늘글}</lastmod></url>`)
     .concat(지난.filter(충실한가).map((x) => `  <url><loc>${주소}/notice/${x.id}/</loc><lastmod>${x.deadline}</lastmod></url>`)).join('\n') + `\n</urlset>\n`);
 
 // 새 공고 알림 파일(RSS). 네이버 서치어드바이저에 등록하면 새 공고를 더 빨리 가져간다(2027-01-02).
