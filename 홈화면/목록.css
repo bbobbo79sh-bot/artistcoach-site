@@ -26,10 +26,36 @@
 .새목록 .row .d i{font-style:normal;color:#fff;background:var(--sig);padding:1px 6px;border-radius:2px;margin-left:6px}
 .새목록 .more{font:inherit;font-weight:700;color:var(--sig);background:none;border:0;padding:14px 22px;cursor:pointer;width:100%;text-align:left}
 .새목록 .note{font-family:var(--mono);font-size:11.5px;color:var(--sub);margin-top:16px}
-@media(max-width:820px){}
-.새목록 .tools{top:56px}
+.새목록 .고르기{display:none}
 main.틀:has(.새목록){max-width:1100px}
 .새목록 .없음글{padding:30px;text-align:center;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:18px}
 .새목록 h1{margin-top:22px}
 
 .새목록 .row .t .kd{display:inline-block;font-style:normal;font-weight:700;font-size:11.5px;line-height:1;padding:3px 7px;border-radius:99px;margin-right:7px;vertical-align:1px;background:#eaf1ff;color:#2457c5}.새목록 .row .t .kd-기관{background:#fff3df;color:#9a5b00}
+
+/* 폰: 고르기 칸이 화면을 따라오지 않게 하고, 검색·구분만 밖에 둔 채 나머지는 접는다. 공고가 바로 보여야 한다. */
+@media(max-width:820px){
+.새목록 h1{margin-top:12px;font-size:28px}
+.새목록 p.d2{font-size:13px;line-height:1.55;margin:0 0 6px}
+.새목록 .tools{position:static;display:flex;flex-direction:column;padding:8px 0 10px}
+.새목록 .fr{margin-bottom:8px}
+.새목록 .fr b{display:none}
+.새목록 .fr-검색{order:1}
+.새목록 .sr{max-width:none;font-size:16px}
+.새목록 .fr-검색 .sr{flex:1}
+.새목록 .fr-구분{order:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px 8px;padding:0 18px}
+.새목록 .fr-구분::-webkit-scrollbar{display:none}
+.새목록 .fr-구분 span{display:flex;gap:6px;white-space:nowrap}
+.새목록 .고르기{display:block;order:3;font:inherit;font-weight:800;font-size:14px;text-align:left;padding:10px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--sig);cursor:pointer}
+.새목록 .고르기::after{content:"▾";float:right}
+.새목록 .고르기[aria-expanded=true]::after{content:"▴"}
+.새목록 .fr-접{display:none;order:4}
+.새목록 .tools.펼침 .fr-접{display:flex}
+.새목록 .tools.펼침 .fr-접 b{display:block;width:100%;margin-top:6px}
+.새목록 .tier{margin-top:16px;padding:12px 16px;border-radius:16px;scroll-margin-top:100px}
+.새목록 .tier b{font-size:18px}
+.새목록 .tier .ic{font-size:20px;margin-right:8px}
+.새목록 .tbody{padding-top:10px;gap:12px}
+.새목록 .grp h3{padding:12px 16px;font-size:17px}
+.새목록 .row{padding:12px 16px}
+}

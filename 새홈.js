@@ -85,7 +85,7 @@ fetch(S+'/library/preview').then(function(r){return r.json()}).then(function(j){
 
   const 목록본문 = `<div class="새목록">${글꼴}
 <h1>공고 <small>NOTICES</small></h1><p class="d2">중앙 정부·공공기관 → 광역 → 시·군·구 → 민간 순서로 모았어요. 마감이 아니라 <b>기관 순서</b>가 먼저예요. 공고마다 기관의 원문 링크로 이어져요.</p>
-<div class="tools"><div class="fr"><b>장르</b><span id="fF"></span></div><div class="fr"><b>지역</b><span id="fR"></span></div><div class="fr"><b>구분</b><span id="fK"></span></div><div class="fr"><b>마감</b><span id="fP"></span></div><div class="fr"><b>기관별</b><span id="fJ"></span></div><div class="fr"><b>검색</b><input class="sr" id="q" placeholder="공고 이름이나 기관 이름" aria-label="공고 검색"></div></div>
+<div class="tools"><div class="fr fr-접"><b>장르</b><span id="fF"></span></div><div class="fr fr-접"><b>지역</b><span id="fR"></span></div><div class="fr fr-구분"><b>구분</b><span id="fK"></span></div><div class="fr fr-접"><b>마감</b><span id="fP"></span></div><div class="fr fr-접"><b>기관별</b><span id="fJ"></span></div><div class="fr fr-검색"><b>검색</b><input class="sr" id="q" placeholder="공고 이름이나 기관 이름" aria-label="공고 검색"></div><button type="button" class="고르기" id="고르기" aria-expanded="false">분야·지역·마감 고르기</button></div>
 <div id="list"></div><div class="note" id="cn"></div></div>`;
 
   return { 홈스테이지, 홈스크립트, 라운지구역, 목록본문, 목록스크립트 };

@@ -439,7 +439,8 @@ a.행:hover .제목 b{color:var(--깊음)}
  .게시판목록.작게 .행:not(.도구행){grid-template-columns:minmax(0,1fr) auto}
  .글머리 h1{font-size:24px}.이전다음 em{flex-basis:56px}
 }
-@media (max-width:480px){.머리 .틀{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:2px;gap:0 8px}.머리 nav{order:3;width:100%;justify-content:space-between;gap:0;padding:2px 0 8px}.머리 nav a{font-size:14.5px;padding:4px 2px}.노트글 h2{scroll-margin-top:100px}}
+@media (max-width:480px){.머리 .틀{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:2px;gap:0 8px}.머리 nav{order:3;width:100%;justify-content:space-between;gap:0;padding:2px 0 8px}.머리 nav a{font-size:13.5px;padding:4px 2px;white-space:nowrap}.머리 nav .긴{display:none}.노트글 h2{scroll-margin-top:100px}}
+@media (max-width:360px){.머리 .틀{padding:8px 12px 2px}.머리 nav a{font-size:12.5px;padding:4px 0;letter-spacing:-.03em}}
 .글본문 h1{font-size:28px;line-height:1.35;margin:10px 0 6px}.글본문 .리드{font-size:17px;color:var(--sub);margin:0 0 8px}
 .글본문 h2{font-size:20px;margin:30px 0 8px;letter-spacing:-.02em}.글본문 h3{font-size:17px;margin:20px 0 6px}
 .글본문 p,.글본문 li{font-size:16px;line-height:1.85}.글본문 ul,.글본문 ol{padding-left:22px;margin:8px 0}
@@ -497,7 +498,7 @@ ${애드센스 ? `<script async src="https://pagead2.googlesyndication.com/pagea
 <body>
 <header class="머리"><div class="틀">
   <a class="로고줄" href="${길('/')}"><img src="${길('/logo.svg')}" alt="" width="36" height="36"><span class="글자로고">아티스트<mark>코치</mark></span></a>
-  <nav><a href="${길('/notices/')}"${현재 === '공고' ? ' aria-current="page"' : ''}>공고</a>${자료실켜짐 ? `<a href="${길('/notes/')}"${현재 === '코치 노트' ? ' aria-current="page"' : ''}>코치노트</a><a href="${길('/tools/')}"${현재 === '도구함' ? ' aria-current="page"' : ''}>도구함</a>` : ''}${커뮤니티 ? `<span class="메뉴묶음"><a href="${길('/community/')}"${현재 === '커뮤니티' ? ' aria-current="page"' : ''} aria-haspopup="true">커뮤니티</a><span class="드롭"><span class="드롭상자"><a href="${길('/community/#notice')}">📢 공지</a><a href="${길('/community/#free')}">💬 자유게시판</a><a href="${길('/community/#ask')}">🔒 문의하기 <small>비공개</small></a><a href="${길('/community/#review')}">🏆 합격·후기</a></span></span></span>` : ''}${멤버십켜짐 ? `<a href="${길('/membership/library/')}" style="color:var(--깊음)">🔒 코치 라운지</a>` : ''}${컨설팅켜짐 ? `<a href="${길('/mentoring/')}"${현재 === '멘토링' ? ' aria-current="page"' : ''}>멘토링</a>` : ''}${스토어켜짐 ? `<a href="${길('/products/')}">스토어</a>` : ''}${로그인 ? 로그인.메뉴 : ''}</nav>
+  <nav><a href="${길('/notices/')}"${현재 === '공고' ? ' aria-current="page"' : ''}>공고</a>${자료실켜짐 ? `<a href="${길('/notes/')}"${현재 === '코치 노트' ? ' aria-current="page"' : ''}>코치노트</a><a href="${길('/tools/')}"${현재 === '도구함' ? ' aria-current="page"' : ''}>도구함</a>` : ''}${커뮤니티 ? `<span class="메뉴묶음"><a href="${길('/community/')}"${현재 === '커뮤니티' ? ' aria-current="page"' : ''} aria-haspopup="true">커뮤니티</a><span class="드롭"><span class="드롭상자"><a href="${길('/community/#notice')}">📢 공지</a><a href="${길('/community/#free')}">💬 자유게시판</a><a href="${길('/community/#ask')}">🔒 문의하기 <small>비공개</small></a><a href="${길('/community/#review')}">🏆 합격·후기</a></span></span></span>` : ''}${멤버십켜짐 ? `<a href="${길('/membership/library/')}" style="color:var(--깊음)">🔒 <span class="긴">코치 </span>라운지</a>` : ''}${컨설팅켜짐 ? `<a href="${길('/mentoring/')}"${현재 === '멘토링' ? ' aria-current="page"' : ''}>멘토링</a>` : ''}${스토어켜짐 ? `<a href="${길('/products/')}">스토어</a>` : ''}${로그인 ? 로그인.메뉴 : ''}</nav>
 </div></header>
 ${로그인 ? 로그인.스크립트태그 : ''}
 <main class="틀">
