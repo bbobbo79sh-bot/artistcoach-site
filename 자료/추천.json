@@ -1,82 +1,52 @@
 [
-  {
-    "id": "c462cce5",
-    "image": "c462cce5.jpg",
-    "ig": "https://www.instagram.com/p/DfpPsvMFR1x/",
-    "score": 644,
-    "views": 21255,
-    "title": "독일 슈바바흐 Ortung 15 아트 비엔날레 작가 공모 선정 20팀 경비 1000유로",
-    "org": "Stadt Schwabach",
-    "deadline": "2027-01-11"
-  },
-  {
-    "id": "7a4e7c14",
-    "image": "7a4e7c14.jpg",
-    "ig": "https://www.instagram.com/p/DgENMcICXP3/",
-    "score": 425,
-    "views": 12858,
-    "title": "청주국제공예공모전",
-    "org": "청주공예비엔날레조직위원회",
-    "deadline": "2027-05-05"
-  },
-  {
-    "id": "e07fb155",
-    "image": "e07fb155.jpg",
-    "ig": "https://www.instagram.com/p/Df1waeTCQR0/",
-    "score": 317,
-    "views": 8969,
-    "title": "일본 국제도자전 International Ceramics Exhibition Mino 2027 도예 작가 공모 그랑프리 500만엔",
-    "org": "International Ceramics Festival Mino, Japan 실행위원회",
-    "deadline": "2027-01-29"
-  },
-  {
-    "id": "76f78350",
-    "image": "76f78350.jpg",
-    "ig": "https://www.instagram.com/p/Dfy_gKbiYUo/",
-    "score": 227,
-    "views": 8465,
-    "title": "미국 MacDowell Fellowship 2027-2028 레지던시 예술가 모집 무료",
-    "org": "MacDowell",
-    "deadline": "2027-02-10"
-  },
-  {
-    "id": "ee849d81",
-    "image": "ee849d81.jpg",
-    "ig": "https://www.instagram.com/p/DfcjnAhFPRx/",
-    "score": 189,
-    "views": 9532,
-    "title": "CJ ENM 2027 오펜 스토리텔러 창작지원 공모 지원사업 안내",
-    "org": "CJ ENM",
-    "deadline": "2027-01-18"
-  },
-  {
-    "id": "3f272c50",
-    "image": "3f272c50.jpg",
-    "ig": "https://www.instagram.com/p/Df15PGXia9j/",
-    "score": 102,
-    "views": 10632,
-    "title": "제3회 신진 예술인 풀충전 페스티벌 참가 단체 모집",
-    "org": "시반컴퍼니·설렘아트홀",
-    "deadline": "2026-12-31"
-  },
-  {
-    "id": "111f0a1c",
-    "image": "111f0a1c.jpg",
-    "ig": "https://www.instagram.com/p/DfCGZmBGxlZ/",
-    "score": 96,
-    "views": 5325,
-    "title": "제25회 사계절문학상 공모",
-    "org": "사계절출판사",
-    "deadline": "2026-12-31"
-  },
-  {
-    "id": "35789776",
-    "image": "35789776.jpg",
-    "ig": "https://www.instagram.com/p/DffOvGlFAID/",
-    "score": 84,
-    "views": 5183,
-    "title": "제2회 외황강 문학상 장편소설 전국 공모 상금 1억 원",
-    "org": "울산광역시 남구",
-    "deadline": "2026-12-31"
-  }
+ {
+  "id": "c462cce5",
+  "image": "c462cce5.jpg",
+  "ig": "https://www.instagram.com/p/DfpPsvMFR1x/",
+  "score": 644,
+  "views": 21255,
+  "title": "독일 슈바바흐 Ortung 15 아트 비엔날레 작가 공모 선정 20팀 경비 1000유로",
+  "org": "Stadt Schwabach",
+  "deadline": "2027-01-11"
+ },
+ {
+  "id": "7a4e7c14",
+  "image": "7a4e7c14.jpg",
+  "ig": "https://www.instagram.com/p/DgENMcICXP3/",
+  "score": 425,
+  "views": 12858,
+  "title": "청주국제공예공모전",
+  "org": "청주공예비엔날레조직위원회",
+  "deadline": "2027-05-05"
+ },
+ {
+  "id": "e07fb155",
+  "image": "e07fb155.jpg",
+  "ig": "https://www.instagram.com/p/Df1waeTCQR0/",
+  "score": 317,
+  "views": 8969,
+  "title": "일본 국제도자전 International Ceramics Exhibition Mino 2027 도예 작가 공모 그랑프리 500만엔",
+  "org": "International Ceramics Festival Mino, Japan 실행위원회",
+  "deadline": "2027-01-29"
+ },
+ {
+  "id": "76f78350",
+  "image": "76f78350.jpg",
+  "ig": "https://www.instagram.com/p/Dfy_gKbiYUo/",
+  "score": 227,
+  "views": 8465,
+  "title": "미국 MacDowell Fellowship 2027-2028 레지던시 예술가 모집 무료",
+  "org": "MacDowell",
+  "deadline": "2027-02-10"
+ },
+ {
+  "id": "ee849d81",
+  "image": "ee849d81.jpg",
+  "ig": "https://www.instagram.com/p/DfcjnAhFPRx/",
+  "score": 189,
+  "views": 9532,
+  "title": "CJ ENM 2027 오펜 스토리텔러 창작지원 공모 지원사업 안내",
+  "org": "CJ ENM",
+  "deadline": "2027-01-18"
+ }
 ]
